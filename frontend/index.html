@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIIN — Local Intelligence Desktop Workspace</title>
+  <meta name="description" content="AIIN: Local-first Swiss minimalist corporate AI workspace + isolated AIIN Clinical (MedGemma open-source) with strict page citations." />
+  <meta property="og:title" content="AIIN — Local-First Intelligence & AIIN Clinical (MedGemma)" />
+  <meta property="og:description" content="Strictly cited local AI over corporate PDFs, DOCX, TXT & CSVs plus isolated open-source MedGemma clinical guidelines." />
+  <meta property="og:image" content="/api/social-kit/asset/li_og_core.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg" />
+  <link rel="stylesheet" href="/css/aiin.css?v=5" />
+</head>
+<body>
+  <!-- ======================================================================
+       TOP ARCHITECTURAL HEADER
+       ====================================================================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" style="display:flex;align-items:center;text-decoration:none;">
+          <img src="/assets/logo.svg" alt="AIIN — Local Intelligence" class="brand-logo" />
+        </a>
+        <div class="engine-pill" id="engineStatusPill" title="100% Offline Local Inference">
+          <span class="status-dot"></span>
+          <span id="engineStatusLabel">127.0.0.1 Offline</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Primary Views">
+        <a href="/" class="nav-tab" style="text-decoration:none;">Home &amp; Pricing</a>
+        <button class="nav-tab active" data-view="ingest" id="navIngest">
+          <span>Custom Vault</span>
+          <span class="nav-badge tabular" id="badgeDocCount">0</span>
+        </button>
+        <button class="nav-tab" data-view="workspace" id="navWorkspace">
+          <span>Workspace</span>
+          <span class="nav-badge">4</span>
+        </button>
+        <button class="nav-tab" data-view="share" id="navShare">
+          <span>Web &amp; Media Share</span>
+        </button>
+        <a href="/clinical" class="nav-tab" style="text-decoration:none;color:var(--emerald);" id="navClinical">
+          <span>AIIN Clinical</span>
+          <span class="tier-tag premium" style="font-size:9px;padding:1px 6px;">MedGemma</span>
+        </a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-sm" id="btnExportBrain" title="Bundle ChromaDB + SQLite + SKILL.md into a portable .brain archive">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export .brain</span>
+        </button>
+        <button class="btn btn-sm" id="btnImportBrain" title="Restore a portable .brain zip from another office workstation">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Import .brain</span>
+        </button>
+        <input type="file" id="inputImportBrain" accept=".brain,.zip" class="hidden" />
+
+        <button class="license-trigger" id="btnOpenLicense" title="Offline Ed25519 License Activation">
+          <span class="status-dot crimson" id="licenseDot"></span>
+          <span id="headerLicenseLabel">FREE</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ====================================================================
+         STEP A — DATA INGESTION SCREEN
+         ==================================================================== -->
+    <section id="viewIngest">
+      <div class="ingest-shell">
+        <div class="ingest-header">
+          <div>
+            <div class="section-kicker">Step A · Zero-Cloud Office Indexing</div>
+            <h1 class="section-title">Feed Office Data &amp; Train AIIN</h1>
+            <p class="section-sub">
+              Drop corporate PDFs, DOCX handbooks, TXT SOPs, or CSV spreadsheets below. AIIN hashes and tracks
+              every version in local SQLite, indexes pages in local ChromaDB, generates 6 role-specific starter prompts,
+              and launches your 4-module workspace automatically.
+            </p>
+          </div>
+          <button class="btn" id="btnJumpWorkspace" style="display:none;">
+            Open Workspace &rarr;
+          </button>
+        </div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop office files to train AIIN">
+          <div class="dropzone-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="12" y1="18" x2="12" y2="12"/>
+              <polyline points="9 15 12 12 15 15"/>
+            </svg>
+          </div>
+          <div class="dropzone-title">Drag &amp; drop office documents here, or click to browse</div>
+          <div class="dropzone-hint">
+            100% local execution on <span class="mono">127.0.0.1</span> · Re-uploading a modified file automatically logs a Policy Update Diff
+          </div>
+          <div class="format-chips">
+            <span class="format-chip">PDF</span>
+            <span class="format-chip">DOCX</span>
+            <span class="format-chip">TXT / MD</span>
+            <span class="format-chip">CSV</span>
+          </div>
+          <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md,.csv" class="hidden" />
+        </div>
+
+        <div class="ingest-queue hidden" id="ingestQueue">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="color:var(--obsidian);font-size:13px;">Ready for Local Training (<span id="queueCount">0</span>)</strong>
+            <button class="btn btn-ghost btn-sm" id="btnClearQueue">Clear</button>
+          </div>
+          <div class="queue-list" id="queueList"></div>
+        </div>
+
+        <div class="ingest-actions">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-lg" id="btnTrainAIIN" disabled>
+              Upload &amp; Train On My Custom Files
+            </button>
+            <button class="btn btn-danger btn-lg hidden" id="btnResetWorkspace" title="Permanently wipe all uploaded documents, vectors, and history">
+              Clear All Data
+            </button>
+          </div>
+          <span style="font-size:12px;color:var(--muted);">
+            100% custom data only · Strict citation format: <span class="mono">[Source: filename, Page X]</span>
+          </span>
+        </div>
+
+        <!-- Crimson Progress Bar -->
+        <div class="progress-panel hidden" id="progressPanel">
+          <div class="progress-meta">
+            <span id="progressStageText">Preparing local ingestion pipeline...</span>
+            <span class="mono tabular" style="color:var(--crimson);" id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-steps">
+            <div class="progress-step" id="pStep1">1. Parse Pages</div>
+            <div class="progress-step" id="pStep2">2. SQLite Hash &amp; Diff</div>
+            <div class="progress-step" id="pStep3">3. ChromaDB Vectors</div>
+            <div class="progress-step" id="pStep4">4. 6 Starter Chips</div>
+          </div>
+        </div>
+
+        <!-- Live Local Knowledge Metrics -->
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <div class="metric-label">Indexed Files</div>
+            <div class="metric-value" id="metricDocs">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">ChromaDB Chunks</div>
+            <div class="metric-value" id="metricChunks">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Policy Diffs Logged</div>
+            <div class="metric-value" id="metricDiffs">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Generated Assets</div>
+            <div class="metric-value" id="metricAssets">0</div>
+          </div>
+        </div>
+
+        <!-- Existing Indexed Files Quick Table with Delete Controls -->
+        <div class="card hidden" id="indexedDocsCard" style="margin-top:20px;overflow:hidden;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg-surface);">
+            <strong style="color:var(--navy);font-size:13.5px;">Your Indexed Custom Archive (SQLite + ChromaDB)</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-danger btn-sm" id="btnResetFromTable">Clear All</button>
+              <button class="btn btn-primary btn-sm" id="btnEnterWorkspaceFromTable">Enter 4-Card Workspace &rarr;</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="swiss-table">
+              <thead>
+                <tr>
+                  <th>Document</th>
+                  <th>Type</th>
+                  <th>Version</th>
+                  <th>Pages / Chunks</th>
+                  <th>SHA-256</th>
+                  <th style="text-align:right;">Manage</th>
+                </tr>
+              </thead>
+              <tbody id="ingestDocsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         STEP B — INSTANT 4-CARD WORKSPACE DASHBOARD
+         ==================================================================== -->
+    <section id="viewWorkspace" class="hidden">
+      <!-- Auto-Generated 6 Role-Specific Starter Prompt Chips -->
+      <div class="starter-strip" id="starterStrip">
+        <div class="starter-strip-head">
+          <div>
+            <span class="section-kicker" style="margin-bottom:2px;">Zero-Prompt Intelligence</span>
+            <h2 style="font-size:16px;">Auto-Generated Role Starter Prompts</h2>
+          </div>
+          <span style="font-size:12px;color:var(--muted);">Click any chip to query your trained archive with verified page citations</span>
+        </div>
+        <div class="chips-grid" id="starterChipsGrid">
+          <div style="grid-column:1/-1;font-size:13px;color:var(--muted);">
+            Ingest office documents on Step A to auto-generate 6 role-specific starter prompt chips.
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspace Navigation Bar -->
+      <div class="workspace-subnav">
+        <div class="module-pills" id="modulePills">
+          <button class="module-pill active" data-module="overview">4-Card Overview</button>
+          <button class="module-pill" data-module="chat">
+            <span>01 · Onboarding Chat</span>
+            <span class="tier-tag free">FREE</span>
+          </button>
+          <button class="module-pill" data-module="writer">
+            <span>02 · Writing Assistant</span>
+            <span class="tier-tag standard">STANDARD</span>
+          </button>
+          <button class="module-pill" data-module="history">
+            <span>03 · History &amp; Tracker</span>
+            <span class="tier-tag standard">STANDARD</span>
+          </button>
+          <button class="module-pill" data-module="studio">
+            <span>04 · Visual &amp; Video Studio</span>
+            <span class="tier-tag premium">PREMIUM</span>
+          </button>
+        </div>
+        <button class="btn btn-sm" id="btnAddMoreData">+ Feed More Files</button>
+      </div>
+
+      <!-- 4-CARD OVERVIEW GRID -->
+      <div id="moduleOverview" class="workspace-grid">
+        <!-- Card 1 -->
+        <article class="module-card">
+          <div>
+            <div class="module-card-top">
+              <div>
+                <div class="module-index">MODULE 01</div>
+                <h3>Onboarding &amp; Basic Chat</h3>
+              </div>
+              <span class="tier-tag free">FREE</span>
+            </div>
+            <p>
+              Answer new-hire and daily staff questions strictly from your fed documents with mandatory
+              <span class="mono">[Source: filename, Page X]</span> citations and 1-click Local LAN onboarding share.
+            </p>
+          </div>
+          <div class="module-card-meta tabular">
+            <span><strong id="card1Docs">0</strong> indexed files</span>
+            <span>&middot;</span>
+            <span>LAN: <span class="mono" id="card1LanUrl">/onboard</span></span>
+          </div>
+          <div class="module-card-footer">
+            <button class="btn btn-primary btn-sm" data-open-module="chat">Open Chat Workspace &rarr;</button>
+            <button class="btn btn-sm" id="btnQuickShareLan">Share on Local LAN</button>
+          </div>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="module-card">
+          <div>
+            <div class="module-card-top">
+              <div>
+                <div class="module-index">MODULE 02</div>
+                <h3>Writing &amp; Documentation Assistant</h3>
+              </div>
+              <span class="tier-tag standard" id="card2TierBadge">STANDARD</span>
+            </div>
+            <p>
+              Split-screen drafting editor for Official Letters, Internal Memos, Policy Summaries, and SOPs—matching
+              your uploaded corporate archive tone with verifiable citations.
+            </p>
+          </div>
+          <div class="module-card-meta tabular">
+            <span><strong id="card2Drafts">0</strong> archived drafts</span>
+            <span>&middot;</span>
+            <span id="card2AccessText">Checking license...</span>
+          </div>
+          <div class="module-card-footer">
+            <button class="btn btn-obsidian btn-sm" data-open-module="writer">Open Writing Studio &rarr;</button>
+            <span style="font-size:11.5px;color:var(--muted);">Letter · Memo · Policy · SOP</span>
+          </div>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="module-card">
+          <div>
+            <div class="module-card-top">
+              <div>
+                <div class="module-index">MODULE 03</div>
+                <h3>History &amp; Document Tracker</h3>
+              </div>
+              <span class="tier-tag standard" id="card3TierBadge">STANDARD</span>
+            </div>
+            <p>
+              Chronological, searchable SQLite audit timeline (<span class="mono">aiin_history.db</span>) capturing
+              every uploaded file hash, unified policy update diff, and generated corporate draft.
+            </p>
+          </div>
+          <div class="module-card-meta tabular">
+            <span><strong id="card3Diffs">0</strong> policy diffs</span>
+            <span>&middot;</span>
+            <span id="card3AccessText">Checking license...</span>
+          </div>
+          <div class="module-card-footer">
+            <button class="btn btn-obsidian btn-sm" data-open-module="history">Open Audit Tracker &rarr;</button>
+            <span style="font-size:11.5px;color:var(--muted);">SQLite Versioning &amp; Diffs</span>
+          </div>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="module-card">
+          <div>
+            <div class="module-card-top">
+              <div>
+                <div class="module-index">MODULE 04</div>
+                <h3>Visual &amp; Video Bot Studio</h3>
+              </div>
+              <span class="tier-tag premium" id="card4TierBadge">PREMIUM</span>
+            </div>
+            <p>
+              Convert uploaded SOPs into structured Swiss visual step-by-step slide decks, timecoded voiceover
+              scripts, and interactive local avatar training bot previews publishable to <span class="mono">/portal</span>.
+            </p>
+          </div>
+          <div class="module-card-meta tabular">
+            <span><strong id="card4Projects">0</strong> visual decks</span>
+            <span>&middot;</span>
+            <span id="card4AccessText">Checking license...</span>
+          </div>
+          <div class="module-card-footer">
+            <button class="btn btn-primary btn-sm" data-open-module="studio">Open Video Bot Studio &rarr;</button>
+            <span style="font-size:11.5px;color:var(--muted);">Slides · Voiceover · Avatar</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- ==================================================================
+           MODULE 01 VIEW: ONBOARDING & BASIC CHAT (FREE)
+           ================================================================== -->
+      <div id="moduleChat" class="hidden">
+        <div class="chat-layout">
+          <div class="chat-shell">
+            <div class="chat-topbar">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong style="color:var(--obsidian);font-size:14px;">Onboarding &amp; Archive Chat</strong>
+                <select class="select" id="chatDocFilter" style="width:auto;padding:5px 10px;font-size:12px;">
+                  <option value="">All Indexed Documents</option>
+                </select>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button class="btn btn-primary btn-sm" id="btnShareLan">
+                  Share on Local LAN
+                </button>
+                <a href="/onboard" target="_blank" class="btn btn-sm">Open /onboard &#8599;</a>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+              <div class="chat-msg assistant">
+                <div class="chat-msg-role">AIIN Local Intelligence</div>
+                <div>
+                  Welcome. Ask any question about your company handbooks, policies, SOPs, or spreadsheets.
+                  Every response is strictly grounded in your local ChromaDB archive and tagged with
+                  <span class="citation-tag">[Source: filename, Page X]</span>.
+                </div>
+              </div>
+            </div>
+
+            <form class="chat-composer" id="chatForm">
+              <input
+                type="text"
+                class="input"
+                id="chatInput"
+                placeholder="Ask about policies, onboarding steps, expense limits, or SOP procedures..."
+                autocomplete="off"
+                required
+              />
+              <button type="submit" class="btn btn-primary" id="btnSendChat">Ask AIIN</button>
+            </form>
+          </div>
+
+          <!-- Source Evidence Drawer -->
+          <aside class="evidence-drawer">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <strong style="color:var(--obsidian);font-size:13px;">Verified Source Evidence</strong>
+              <span class="tier-tag free">ChromaDB</span>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+              Click any crimson citation tag in chat to inspect the exact indexed passage and page number.
+            </p>
+            <div id="lanShareBanner" class="card card-pad hidden" style="padding:12px;margin-bottom:12px;border-color:var(--crimson-border);background:var(--crimson-soft);">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.08em;color:var(--crimson);margin-bottom:4px;">LOCAL LAN ONBOARDING LINK</div>
+              <div class="mono" id="lanUrlReadout" style="font-size:12px;color:var(--obsidian);word-break:break-all;margin-bottom:8px;"></div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-primary btn-sm" id="btnCopyLanUrl">Copy LAN Link</button>
+                <a href="/onboard" target="_blank" class="btn btn-sm">Launch</a>
+              </div>
+            </div>
+            <div id="evidenceList">
+              <div style="font-size:12.5px;color:var(--muted);padding:12px 0;">
+                Ask a question to display retrieved source chunks here.
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           MODULE 02 VIEW: WRITING & DOCUMENTATION ASSISTANT (STANDARD)
+           ================================================================== -->
+      <div id="moduleWriter" class="hidden">
+        <div id="writerLocked" class="tier-lock-panel hidden">
+          <div class="lock-badge">STANDARD TIER REQUIRED</div>
+          <h3 style="font-size:20px;margin-bottom:8px;">Unlock Writing &amp; Documentation Assistant</h3>
+          <p style="max-width:520px;margin:0 auto 18px;color:var(--slate);">
+            Draft Official Letters, Internal Memos, Policy Summaries, and SOPs aligned to your company archive's
+            exact tone and citations. Upload an Ed25519 <span class="mono">license.key</span> or enable Demo Unlock.
+          </p>
+          <button class="btn btn-primary" data-trigger-license>Activate STANDARD License / Demo Unlock</button>
+        </div>
+
+        <div id="writerUnlocked" class="writer-split">
+          <div class="card card-pad">
+            <div style="margin-bottom:14px;">
+              <div class="section-kicker" style="margin-bottom:2px;">Split-Screen Corporate Drafting</div>
+              <h3 style="font-size:17px;">Document Specification</h3>
+            </div>
+
+            <form id="writerForm" style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <label class="field-label">Document Type</label>
+                <div class="doc-type-grid" id="docTypeGrid">
+                  <button type="button" class="doc-type-btn active" data-doctype="Official Letter">Official Letter</button>
+                  <button type="button" class="doc-type-btn" data-doctype="Internal Memo">Internal Memo</button>
+                  <button type="button" class="doc-type-btn" data-doctype="Policy Summary">Policy Summary</button>
+                  <button type="button" class="doc-type-btn" data-doctype="SOP">SOP</button>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="writerTitle">Document Title / Subject</label>
+                <input type="text" class="input" id="writerTitle" placeholder="e.g., Updated Travel Reimbursement & MFA Compliance Directive" required />
+              </div>
+
+              <div>
+                <label class="field-label" for="writerRecipient">Recipient / Target Audience</label>
+                <input type="text" class="input" id="writerRecipient" placeholder="e.g., All Department Heads & Finance Clerks" />
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label class="field-label" for="writerTone">Archive Tone</label>
+                  <select class="select" id="writerTone">
+                    <option value="Executive Corporate">Executive Corporate</option>
+                    <option value="Formal Compliance">Formal Compliance</option>
+                    <option value="Crisp Internal Briefing">Crisp Internal Briefing</option>
+                    <option value="Operational Technical">Operational Technical</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="writerRefDoc">Reference Source</label>
+                  <select class="select" id="writerRefDoc">
+                    <option value="">All Archive Files</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label" for="writerInstructions">Drafting Instructions</label>
+                <textarea class="textarea" id="writerInstructions" placeholder="Describe key points to cover, deadlines, or policies to cite..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg" id="btnDraftDoc">
+                Draft Document with Citations
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Split-Screen Paper Editor -->
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="paper-editor">
+              <div class="paper-toolbar">
+                <div>
+                  <strong style="color:var(--obsidian);font-size:13px;" id="writerEditorHeading">Live Draft Canvas</strong>
+                  <span style="font-size:11.5px;color:var(--muted);margin-left:10px;" id="writerWordCount">0 words</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button class="btn btn-sm" id="btnCopyDraft">Copy</button>
+                  <button class="btn btn-sm" id="btnDownloadDraft">Export .txt</button>
+                  <button class="btn btn-sm" id="btnPrintDraft">Print / PDF</button>
+                </div>
+              </div>
+              <textarea
+                class="paper-textarea"
+                id="writerOutput"
+                placeholder="Select a document type on the left and click 'Draft Document with Citations'. AIIN will generate sharp, archive-grounded corporate copy with inline [Source: filename, Page X] citations and log it automatically in SQLite."
+              ></textarea>
+              <div id="writerCitationsStrip" style="padding:12px 16px;border-top:1px solid var(--border-hairline);background:var(--bg-surface);font-size:12px;color:var(--slate);">
+                Verified citations will appear here after drafting.
+              </div>
+            </div>
+
+            <div class="card card-pad" style="padding:14px 16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="color:var(--obsidian);font-size:13px;">Recent Saved Drafts (SQLite)</strong>
+                <span style="font-size:11.5px;color:var(--muted);" id="writerSavedCount">0 saved</span>
+              </div>
+              <div id="writerSavedList" style="display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           MODULE 03 VIEW: HISTORY & DOCUMENT TRACKER (STANDARD)
+           ================================================================== -->
+      <div id="moduleHistory" class="hidden">
+        <div id="historyLocked" class="tier-lock-panel hidden">
+          <div class="lock-badge">STANDARD TIER REQUIRED</div>
+          <h3 style="font-size:20px;margin-bottom:8px;">Unlock History &amp; Document Tracker</h3>
+          <p style="max-width:520px;margin:0 auto 18px;color:var(--slate);">
+            Inspect the centralized SQLite chronological audit timeline, SHA-256 document versions, unified policy
+            update diffs, and every past AI-generated draft.
+          </p>
+          <button class="btn btn-primary" data-trigger-license>Activate STANDARD License / Demo Unlock</button>
+        </div>
+
+        <div id="historyUnlocked">
+          <div class="history-controls">
+            <div style="display:flex;gap:10px;flex:1;max-width:560px;">
+              <input type="search" class="input" id="historySearch" placeholder="Search files, policy diffs, drafts, or audit logs..." />
+              <select class="select" id="historyCategory" style="width:190px;">
+                <option value="all">All Categories</option>
+                <option value="Ingestion">Ingestion</option>
+                <option value="Policy Update">Policy Update</option>
+                <option value="Writing Assistant">Writing Assistant</option>
+                <option value="Visual Studio">Visual Studio</option>
+                <option value="Portable Brain">Portable Brain</option>
+                <option value="Security & License">Security &amp; License</option>
+              </select>
+            </div>
+            <button class="btn btn-sm" id="btnRefreshHistory">Refresh SQLite Audit</button>
+          </div>
+
+          <div class="subtab-bar">
+            <button class="subtab-btn active" data-hist-tab="timeline">Chronological Timeline</button>
+            <button class="subtab-btn" data-hist-tab="documents">Versioned Files</button>
+            <button class="subtab-btn" data-hist-tab="diffs">Policy Update Diffs</button>
+            <button class="subtab-btn" data-hist-tab="drafts">AI-Generated Archive</button>
+          </div>
+
+          <div id="histTabTimeline" class="timeline-list"></div>
+          <div id="histTabDocuments" class="card hidden" style="overflow-x:auto;"></div>
+          <div id="histTabDiffs" class="hidden"></div>
+          <div id="histTabDrafts" class="hidden"></div>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           MODULE 04 VIEW: VISUAL & VIDEO BOT STUDIO (PREMIUM)
+           ================================================================== -->
+      <div id="moduleStudio" class="hidden">
+        <div id="studioLocked" class="tier-lock-panel hidden">
+          <div class="lock-badge">PREMIUM TIER REQUIRED</div>
+          <h3 style="font-size:20px;margin-bottom:8px;">Unlock Visual &amp; Video Bot Studio</h3>
+          <p style="max-width:540px;margin:0 auto 18px;color:var(--slate);">
+            Transform uploaded corporate SOPs into visual step-by-step slides, automated voiceover scripts,
+            and interactive local avatar training bots—ready to publish directly to your company portal.
+          </p>
+          <button class="btn btn-primary" data-trigger-license>Activate PREMIUM License / Demo Unlock</button>
+        </div>
+
+        <div id="studioUnlocked">
+          <form class="studio-bar" id="studioForm">
+            <div>
+              <label class="field-label" for="studioDocSelect">Source SOP / Policy Document</label>
+              <select class="select" id="studioDocSelect" required></select>
+            </div>
+            <div>
+              <label class="field-label" for="studioPersona">Local Avatar Persona</label>
+              <select class="select" id="studioPersona">
+                <option value="AIIN Executive Trainer">AIIN Executive Trainer</option>
+                <option value="Compliance & Audit Lead">Compliance &amp; Audit Lead</option>
+                <option value="IT Security Instructor">IT Security Instructor</option>
+                <option value="HR Onboarding Coach">HR Onboarding Coach</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="studioAudience">Target Audience</label>
+              <input type="text" class="input" id="studioAudience" value="New Hires & Operations Staff" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="btnGenerateStudio">
+              Generate Visual Deck &amp; Bot
+            </button>
+          </form>
+
+          <!-- Project selector bar -->
+          <div id="studioProjectStrip" style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;" id="studioProjectPills"></div>
+            <label class="toggle-switch hidden" id="studioPublishWrap">
+              <input type="checkbox" id="studioPublishToggle" checked />
+              <span style="font-size:12.5px;font-weight:600;color:var(--obsidian);">Published to /portal &amp; /embed</span>
+            </label>
+          </div>
+
+          <div id="studioEmpty" class="card-alabaster card-pad" style="text-align:center;padding:44px 20px;">
+            <strong style="color:var(--obsidian);font-size:15px;">Select an uploaded SOP above to generate a Visual Slide Deck &amp; Avatar Training Bot</strong>
+            <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+              AIIN builds structured slides with page citations, a timed voiceover script, and a real-time offline presenter bot preview.
+            </p>
+          </div>
+
+          <div id="studioWorkspace" class="studio-workspace hidden">
+            <!-- Left: Visual Step-by-Step Slide Deck -->
+            <div class="slide-stage">
+              <div class="slide-canvas" id="slideCanvas">
+                <div>
+                  <div class="slide-badge" id="slideBadge">STEP 01</div>
+                  <h2 class="slide-title" id="slideTitle">Slide Title</h2>
+                  <ul class="slide-bullets" id="slideBullets"></ul>
+                </div>
+                <div class="slide-callout" id="slideCallout"></div>
+              </div>
+              <div class="slide-nav">
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-sm" id="btnSlidePrev">&larr; Prev</button>
+                  <button class="btn btn-sm" id="btnSlideNext">Next &rarr;</button>
+                </div>
+                <span class="mono tabular" style="font-size:12px;color:var(--slate);" id="slideCounter">Slide 1 / 1</span>
+                <button class="btn btn-sm" id="btnPrintDeck">Print Slides</button>
+              </div>
+              <div class="slide-thumbs" id="slideThumbs"></div>
+            </div>
+
+            <!-- Right: Local Avatar Training Bot Preview + Voiceover Script -->
+            <div class="avatar-stage">
+              <div class="avatar-viewport">
+                <div class="avatar-svg-wrap" id="avatarWrap">
+                  <!-- Crisp Geometric Corporate AIIN Avatar Presenter -->
+                  <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="AIIN Local Avatar Presenter">
+                    <circle cx="48" cy="48" r="44" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="2"/>
+                    <path d="M22 82C25 68 35 61 48 61C61 61 71 68 74 82" fill="#111827"/>
+                    <path d="M44 61H52L50 76H46L44 61Z" fill="#DC2626"/>
+                    <circle cx="48" cy="39" r="16" fill="#F9FAFB" stroke="#111827" stroke-width="2.5"/>
+                    <rect x="38" y="34" width="6" height="4" rx="1" fill="#111827"/>
+                    <rect x="52" y="34" width="6" height="4" rx="1" fill="#111827"/>
+                    <rect id="avatarMouth" x="43" y="45" width="10" height="3" rx="1.5" fill="#DC2626"/>
+                    <!-- Interlocking badge on lapel -->
+                    <rect x="56" y="69" width="6" height="6" fill="#DC2626"/>
+                  </svg>
+                </div>
+                <div class="avatar-meta">
+                  <div style="font-weight:700;color:var(--obsidian);font-size:14px;" id="avatarPersonaLabel">AIIN Executive Trainer</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
+                    Gesture Cue: <span class="mono" style="color:var(--crimson);font-weight:700;" id="avatarGestureLabel">WELCOME</span>
+                  </div>
+                  <div class="avatar-wave" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:center;gap:8px;margin-top:14px;">
+                  <button class="btn btn-primary btn-sm" id="btnAvatarPlay">&#9654; Play Bot Walkthrough</button>
+                  <button class="btn btn-sm" id="btnAvatarStop">&#9632; Stop</button>
+                </div>
+              </div>
+
+              <div class="caption-bar">
+                <div style="font-size:10.5px;font-weight:800;letter-spacing:0.1em;color:var(--crimson);margin-bottom:4px;">LIVE AVATAR VOICEOVER CAPTION</div>
+                <div id="avatarCaptionText" style="font-size:13px;line-height:1.5;"></div>
+              </div>
+
+              <div style="padding:10px 16px;border-bottom:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:center;background:var(--bg-canvas);">
+                <strong style="font-size:12px;color:var(--obsidian);">Automated Voiceover Script</strong>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn btn-sm" id="btnCopyScript">Copy</button>
+                  <button class="btn btn-sm" id="btnDownloadScript">.txt</button>
+                </div>
+              </div>
+              <pre class="script-pre" id="voiceoverScriptPre"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         WEB & MEDIA SHARE TAB (/portal + /embed + 1-line snippet)
+         ==================================================================== -->
+    <section id="viewShare" class="hidden">
+      <div style="margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div class="section-kicker">Share Your Trained Assistant</div>
+          <h1 class="section-title">Web &amp; Intranet Share</h1>
+          <p class="section-sub">
+            Share your private knowledge portal (<span class="mono">/portal</span>) with staff or visitors, or add the floating AIIN chat bubble to your own website with one line of HTML.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <a href="/portal" target="_blank" class="btn btn-primary btn-sm">Open Portal &#8599;</a>
+          <a href="/clinical" target="_blank" class="btn btn-obsidian btn-sm">Open AIIN Clinical &#8599;</a>
+        </div>
+      </div>
+
+      <!-- Public Base URL Bar -->
+      <div class="card-alabaster card-pad" style="margin-bottom:18px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:260px;">
+          <label class="field-label" for="livePublicBaseInput">Your Website / Server Address (Optional)</label>
+          <input type="url" class="input mono" id="livePublicBaseInput" placeholder="https://your-domain.com (leave blank to auto-detect)" />
+        </div>
+        <button class="btn btn-primary" id="btnSavePublicUrl">Apply Address</button>
+      </div>
+
+      <div class="share-grid">
+        <!-- 1. Standalone Public/Intranet Webpage (/portal) -->
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="module-index">01 · STANDALONE PORTAL</div>
+              <h3 style="font-size:18px;">Public / Intranet Knowledge &amp; Media Portal</h3>
+            </div>
+            <span class="tier-tag free">FREE</span>
+          </div>
+          <p style="font-size:13.5px;color:var(--slate);">
+            White-and-red minimalist portal where authorized staff or visitors explore published visual SOP guides,
+            download approved documents, and chat with AIIN.
+          </p>
+
+          <div class="card-alabaster" style="padding:14px;">
+            <div class="field-label">Local LAN Portal URL</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" class="input mono" id="sharePortalUrl" readonly />
+              <button class="btn btn-sm" id="btnCopyPortalUrl">Copy</button>
+              <a href="/portal" target="_blank" class="btn btn-primary btn-sm">Open &#8599;</a>
+            </div>
+            <div class="field-label" style="margin-top:12px;">Local LAN Onboarding Chat URL</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" class="input mono" id="shareOnboardUrl" readonly />
+              <button class="btn btn-sm" id="btnCopyOnboardUrl">Copy</button>
+              <a href="/onboard" target="_blank" class="btn btn-sm">Open &#8599;</a>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">Published Portal Documents</div>
+            <div id="shareDocsList" style="display:flex;flex-direction:column;gap:8px;max-height:210px;overflow-y:auto;"></div>
+          </div>
+
+          <div>
+            <div class="field-label">Published Visual SOP Guides</div>
+            <div id="shareGuidesList" style="display:flex;flex-direction:column;gap:8px;max-height:170px;overflow-y:auto;"></div>
+          </div>
+        </div>
+
+        <!-- 2. 1-Line Website Embed Snippet (/embed & /embed.js) -->
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:16px;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+            <div>
+              <div class="module-index">02 · CORPORATE WEBSITE WIDGET</div>
+              <h3 style="font-size:18px;">1-Line Website Embed Snippet</h3>
+            </div>
+            <span class="tier-tag free">FREE</span>
+          </div>
+          <p style="font-size:13.5px;color:var(--slate);">
+            Paste this single line before <span class="mono">&lt;/body&gt;</span> on any corporate website to render
+            a floating <strong>AIIN Crimson Chat &amp; Media Bubble</strong> in the bottom-right corner—powered securely
+            by your private local AIIN server.
+          </p>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="field-label" style="margin:0;">1-Line Floating Bubble Script</span>
+              <button class="btn btn-primary btn-sm" id="btnCopyScriptSnippet">Copy Snippet</button>
+            </div>
+            <div class="code-snippet" id="embedScriptSnippet"></div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="field-label" style="margin:0;">Direct Inline Iframe Embed</span>
+              <button class="btn btn-sm" id="btnCopyIframeSnippet">Copy Iframe</button>
+            </div>
+            <div class="code-snippet" id="embedIframeSnippet"></div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;">
+            <strong style="font-size:12.5px;color:var(--obsidian);">Live Embedded Widget Preview (<span class="mono">/embed</span>)</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-obsidian btn-sm" id="btnTestFloatingBubble">Launch Floating Bubble Here</button>
+              <a href="/embed" target="_blank" class="btn btn-sm">Open /embed &#8599;</a>
+            </div>
+          </div>
+          <iframe
+            id="embedPreviewFrame"
+            src="/embed"
+            title="AIIN Embeddable Widget Preview"
+            style="width:100%;height:340px;border:1px solid var(--border-hairline);border-radius:var(--radius-md);background:#FFFFFF;"
+          ></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       LICENSE ACTIVATION MODAL (OFFLINE Ed25519 + DEMO UNLOCK)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="licenseModal" role="dialog" aria-modal="true" aria-labelledby="licenseModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="section-kicker" style="margin-bottom:2px;">Offline Cryptographic Verification</div>
+          <h2 id="licenseModalTitle" style="font-size:18px;">AIIN License Activation (Ed25519)</h2>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="btnCloseLicense" aria-label="Close modal">&times; Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="card-alabaster" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--muted);">ACTIVE EFFECTIVE TIER</div>
+            <div style="font-size:20px;font-weight:800;color:var(--obsidian);margin-top:2px;" id="modalEffectiveTier">FREE</div>
+            <div style="font-size:12px;color:var(--slate);margin-top:2px;" id="modalKeyMeta">No .key file installed — running on FREE tier.</div>
+          </div>
+          <span class="tier-tag free" id="modalTierBadge">FREE</span>
+        </div>
+
+        <!-- Tier Capability Breakdown -->
+        <div class="tier-matrix">
+          <div class="tier-box" id="tierBoxFree">
+            <div class="tier-tag free" style="margin-bottom:6px;">FREE</div>
+            <div style="font-weight:700;color:var(--obsidian);margin-bottom:4px;">Core Local</div>
+            <div style="color:var(--slate);">Onboarding Chat, LAN Share, /portal &amp; /embed Widget, .brain Export</div>
+          </div>
+          <div class="tier-box" id="tierBoxStandard">
+            <div class="tier-tag standard" style="margin-bottom:6px;">STANDARD</div>
+            <div style="font-weight:700;color:var(--obsidian);margin-bottom:4px;">Office Suite</div>
+            <div style="color:var(--slate);">Writing &amp; Documentation Assistant + SQLite History &amp; Diff Tracker</div>
+          </div>
+          <div class="tier-box" id="tierBoxPremium">
+            <div class="tier-tag premium" style="margin-bottom:6px;">PREMIUM</div>
+            <div style="font-weight:700;color:var(--obsidian);margin-bottom:4px;">Studio Pro</div>
+            <div style="color:var(--slate);">Visual &amp; Video Bot Studio (Slides, Voiceover &amp; Avatar Bot)</div>
+          </div>
+        </div>
+
+        <!-- Admin Demo Unlock Toggle -->
+        <div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:var(--crimson-border);background:var(--crimson-soft);">
+          <div>
+            <strong style="color:var(--obsidian);font-size:13.5px;">Demo Unlock All Tiers</strong>
+            <div style="font-size:12px;color:var(--slate);">Instantly unlock FREE, STANDARD, and PREMIUM modules locally for testing.</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="demoUnlockToggle" />
+          </label>
+        </div>
+
+        <!-- Offline Ed25519 .key Upload -->
+        <div class="card" style="padding:16px;">
+          <div class="field-label">Upload Signed Ed25519 <span class="mono">license.key</span></div>
+          <p style="font-size:12px;color:var(--slate);margin-bottom:10px;">
+            Verified strictly offline against AIIN's embedded Ed25519 public key (<span class="mono" id="modalPubKey">...</span>).
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="inputLicenseKey" accept=".key,.json,.txt" class="input" style="flex:1;padding:6px 8px;" />
+            <button class="btn btn-primary btn-sm" id="btnUploadLicenseKey">Verify &amp; Activate</button>
+          </div>
+          <div id="licenseFeedback" style="font-size:12px;margin-top:8px;"></div>
+        </div>
+
+        <!-- Offline Test Key Generator -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--border-hairline);">
+          <span style="font-size:11.5px;color:var(--muted);">Generate signed offline Ed25519 test keys:</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm" data-gen-key="STANDARD">Download STANDARD .key</button>
+            <button class="btn btn-sm" data-gen-key="PREMIUM">Download PREMIUM .key</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

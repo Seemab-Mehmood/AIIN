@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIIN Clinical — MOLAB PAKISTAN · MedGemma Open-Source</title>
+  <meta name="description" content="Isolated AIIN Clinical workspace by MOLAB PAKISTAN deploying open-source Google MedGemma strictly over your uploaded clinical guidelines, protocols, and lab tables." />
+  <meta property="og:title" content="AIIN Clinical — MOLAB PAKISTAN · MedGemma Open-Source" />
+  <meta property="og:image" content="/api/social-kit/asset/li_og_clinical.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg" />
+  <link rel="stylesheet" href="/css/aiin.css?v=5" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/clinical" style="display:flex;align-items:center;text-decoration:none;">
+          <img src="/assets/logo-clinical.svg" alt="AIIN Clinical — MOLAB PAKISTAN · MedGemma" class="brand-logo" />
+        </a>
+        <div class="engine-pill" id="clinEnginePill" title="Isolated MedGemma Clinical Engine">
+          <span class="status-dot"></span>
+          <span id="clinEngineLabel">MedGemma Open-Source</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="AIIN Clinical Navigation">
+        <a href="/" class="nav-tab" style="text-decoration:none;">Home &amp; Pricing</a>
+        <button class="nav-tab active" data-ctab="ingest" id="cNavIngest">
+          <span>Clinical Vault</span>
+          <span class="nav-badge tabular" id="cBadgeDocs">0</span>
+        </button>
+        <button class="nav-tab" data-ctab="qa" id="cNavQa">
+          <span>MedGemma Q&amp;A</span>
+        </button>
+        <button class="nav-tab" data-ctab="docs" id="cNavDocs">
+          <span>Clinical Drafting</span>
+        </button>
+        <button class="nav-tab" data-ctab="deploy" id="cNavDeploy">
+          <span>MedGemma Runtime</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/app" class="btn btn-navy btn-sm">AIIN Workspace &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- Signature MOLAB PAKISTAN Clinical Banner -->
+    <div class="clinical-hero-strip">
+      <div style="display:flex;align-items:center;gap:16px;flex:1;min-width:260px;">
+        <img src="/assets/molab-logo.jpg" alt="MOLAB PAKISTAN Crest" class="molab-seal" />
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;color:#A7F3D0;margin-bottom:3px;">MOLAB PAKISTAN · ISOLATED CLINICAL EDITION</div>
+          <div style="font-size:17px;font-weight:800;color:#FFFFFF;margin-bottom:4px;">MedGemma Open-Source Over Your Custom Clinical Documents</div>
+          <div style="font-size:12.5px;color:rgba(240,253,249,0.88);line-height:1.5;">
+            Isolated storage (<span class="mono">aiin_clinical.db</span> + <span class="mono">chroma_clinical/</span>). Zero pre-loaded or fabricated patient data.
+            Informational decision-support synthesis only — verify all thresholds against primary protocols and licensed clinical judgment.
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+        <span class="tier-tag" style="background:rgba(255,255,255,0.16);color:#FFFFFF;border-color:rgba(255,255,255,0.3);">PHI LOCAL ISOLATED</span>
+        <span class="mono" style="font-size:11.5px;color:#D1FAE5;" id="clinModelReadout">google/medgemma-4b-it</span>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         TAB 1: ISOLATED CLINICAL VAULT (CUSTOM UPLOAD + DELETE + RESET)
+         ==================================================================== -->
+    <section id="cViewIngest">
+      <div class="ingest-shell">
+        <div class="ingest-header">
+          <div>
+            <div class="section-kicker">100% Custom Clinical Data · Zero Fabricated Samples</div>
+            <h1 class="section-title">Upload Your Clinical Protocols &amp; Guidelines</h1>
+            <p class="section-sub">
+              Upload your hospital SOPs, institutional medical guidelines, lab reference CSVs, or de-identified research PDFs.
+              AIIN Clinical indexes pages inside an isolated ChromaDB namespace so open-source <strong>MedGemma</strong>
+              cites every recommendation with <span class="mono">[Clinical Source: filename, Page X]</span> — and you can delete any file anytime.
+            </p>
+          </div>
+          <button class="btn btn-primary" id="btnClinGoQa" style="display:none;">Open MedGemma Q&amp;A &rarr;</button>
+        </div>
+
+        <div class="dropzone" id="clinDropzone" tabindex="0" role="button">
+          <div class="dropzone-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </div>
+          <div class="dropzone-title">Drag &amp; drop your clinical files here, or click to browse</div>
+          <div class="dropzone-hint">Completely isolated from AIIN Workspace · Supports PDF, DOCX, TXT, MD, CSV</div>
+          <div class="format-chips">
+            <span class="format-chip">CLINICAL PDF</span>
+            <span class="format-chip">PROTOCOL DOCX</span>
+            <span class="format-chip">LAB / DOSING CSV</span>
+            <span class="format-chip">NOTES TXT</span>
+          </div>
+          <input type="file" id="clinFileInput" multiple accept=".pdf,.docx,.txt,.md,.csv" class="hidden" />
+        </div>
+
+        <div class="ingest-queue hidden" id="clinQueue">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--navy);font-size:13px;">Clinical Files Ready to Index (<span id="clinQueueCount">0</span>)</strong>
+            <button class="btn btn-ghost btn-sm" id="btnClinClearQueue">Clear Queue</button>
+          </div>
+          <div class="queue-list" id="clinQueueList"></div>
+        </div>
+
+        <div class="ingest-actions">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-lg" id="btnClinTrain" disabled>Index Into Isolated Clinical Vault</button>
+            <button class="btn btn-danger btn-lg hidden" id="btnClinReset">Clear Clinical Vault</button>
+          </div>
+          <span style="font-size:12px;color:var(--muted);">No sample data bundled · Delete any file in 1 click</span>
+        </div>
+
+        <div class="progress-panel hidden" id="clinProgress">
+          <div class="progress-meta">
+            <span id="clinProgressText">Indexing your clinical documents...</span>
+            <span class="mono tabular" style="color:var(--emerald);" id="clinProgressPct">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="clinProgressFill"></div></div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-box">
+            <div class="metric-label">Clinical Files</div>
+            <div class="metric-value" id="cMetricDocs">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Isolated Chunks</div>
+            <div class="metric-value" id="cMetricChunks">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Protocol Revisions</div>
+            <div class="metric-value" id="cMetricDiffs">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Clinical Notes Drafted</div>
+            <div class="metric-value" id="cMetricDrafts">0</div>
+          </div>
+        </div>
+
+        <div class="card hidden" id="clinDocsCard" style="margin-top:20px;overflow:hidden;">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--border-hairline);background:var(--bg-surface);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <strong style="color:var(--navy);font-size:13.5px;">Your Indexed Clinical Vault (Isolated SQLite + ChromaDB)</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-danger btn-sm" id="btnClinResetTable">Clear Vault</button>
+              <button class="btn btn-primary btn-sm" id="btnClinEnterQa2">Query with MedGemma &rarr;</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="swiss-table">
+              <thead>
+                <tr>
+                  <th>Clinical Document</th>
+                  <th>Format</th>
+                  <th>Ver.</th>
+                  <th>Pages / Chunks</th>
+                  <th>SHA-256</th>
+                  <th style="text-align:right;">Manage</th>
+                </tr>
+              </thead>
+              <tbody id="clinDocsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 2: MEDGEMMA CLINICAL Q&A
+         ==================================================================== -->
+    <section id="cViewQa" class="hidden">
+      <div class="starter-strip" style="margin-bottom:18px;">
+        <div class="starter-strip-head">
+          <div>
+            <span class="section-kicker" style="margin-bottom:2px;">MedGemma Grounded Prompts</span>
+            <h2 style="font-size:16px;">Auto-Generated Clinical Quick Queries</h2>
+          </div>
+          <span style="font-size:12px;color:var(--muted);">Generated solely from your uploaded clinical files</span>
+        </div>
+        <div class="chips-grid" id="clinChipsGrid"></div>
+      </div>
+
+      <div class="chat-layout">
+        <div class="chat-shell">
+          <div class="chat-topbar">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <strong style="color:var(--navy);font-size:14px;">MedGemma Clinical Synthesis</strong>
+              <select class="select" id="clinModeSelect" style="width:auto;padding:5px 10px;font-size:12px;">
+                <option value="Clinical Q&A">Mode: Clinical Guideline Q&amp;A</option>
+                <option value="Triage & Red-Flag Review">Mode: Triage &amp; Red-Flag Review</option>
+                <option value="Lab & Renal Dosing Check">Mode: Lab &amp; Renal Dosing Check</option>
+                <option value="Patient Education Plain Language">Mode: Patient Education</option>
+              </select>
+              <select class="select" id="clinDocFilter" style="width:auto;padding:5px 10px;font-size:12px;">
+                <option value="">All Clinical Documents</option>
+              </select>
+            </div>
+            <span class="tier-tag premium">MedGemma</span>
+          </div>
+
+          <div class="chat-messages" id="clinMessages">
+            <div class="chat-msg assistant">
+              <div class="chat-msg-role">AIIN Clinical · MOLAB PAKISTAN · MedGemma</div>
+              <div>
+                Upload your custom clinical protocols or lab references on the <strong>Clinical Vault</strong> tab,
+                then query them here. Every answer carries clickable <span class="citation-tag">[Clinical Source: filename, Page X]</span> citations.
+              </div>
+            </div>
+          </div>
+
+          <form class="chat-composer" id="clinChatForm">
+            <input type="text" class="input" id="clinChatInput" placeholder="Ask a clinical question strictly over your uploaded medical documents..." required autocomplete="off" />
+            <button type="submit" class="btn btn-primary" id="btnClinSend">Ask MedGemma</button>
+          </form>
+        </div>
+
+        <aside class="evidence-drawer">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--navy);font-size:13px;">Clinical Evidence Citations</strong>
+            <span class="tier-tag free">Isolated</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+            Click any emerald citation badge in chat to highlight the exact passage from your clinical document.
+          </p>
+          <div id="clinEvidenceList">
+            <div style="font-size:12.5px;color:var(--muted);padding:12px 0;">Query MedGemma to inspect cited passages here.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 3: CLINICAL DOCUMENTATION STUDIO
+         ==================================================================== -->
+    <section id="cViewDocs" class="hidden">
+      <div class="writer-split">
+        <div class="card card-pad">
+          <div style="margin-bottom:14px;">
+            <div class="section-kicker" style="margin-bottom:2px;">MedGemma Structured Drafting</div>
+            <h3 style="font-size:17px;">Clinical Document Generator</h3>
+          </div>
+          <form id="clinDraftForm" style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <label class="field-label">Clinical Format</label>
+              <div class="doc-type-grid" id="clinDocTypeGrid">
+                <button type="button" class="doc-type-btn active" data-cdoctype="SOAP Note Draft">SOAP Note Draft</button>
+                <button type="button" class="doc-type-btn" data-cdoctype="Patient Discharge Instructions">Patient Discharge</button>
+                <button type="button" class="doc-type-btn" data-cdoctype="Protocol & Triage Checklist">Triage Checklist</button>
+                <button type="button" class="doc-type-btn" data-cdoctype="Clinical Guideline Summary">Guideline Brief</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="clinDraftTitle">Clinical Topic / Case Title</label>
+              <input type="text" class="input" id="clinDraftTitle" placeholder="Enter your clinical topic or protocol title" required />
+            </div>
+            <div>
+              <label class="field-label" for="clinDraftRef">Primary Clinical Source</label>
+              <select class="select" id="clinDraftRef"><option value="">All Clinical Archive</option></select>
+            </div>
+            <div>
+              <label class="field-label" for="clinDraftContext">De-Identified Clinical Context / Instructions</label>
+              <textarea class="textarea" id="clinDraftContext" placeholder="Enter de-identified clinical notes or criteria to ground against your uploaded guidelines..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" id="btnClinDraft">Draft with MedGemma</button>
+          </form>
+        </div>
+
+        <div class="paper-editor">
+          <div class="paper-toolbar">
+            <strong style="color:var(--navy);font-size:13px;" id="clinDraftHeading">Clinical Draft Canvas</strong>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" id="btnClinCopyDraft">Copy</button>
+              <button class="btn btn-sm" id="btnClinDownloadDraft">Export .txt</button>
+            </div>
+          </div>
+          <textarea class="paper-textarea" id="clinDraftOutput" placeholder="Generated SOAP notes, triage checklists, or discharge summaries grounded strictly in your uploaded clinical documents will appear here..."></textarea>
+          <div id="clinDraftCites" style="padding:12px 16px;border-top:1px solid var(--border-hairline);background:var(--bg-surface);font-size:12px;color:var(--slate);">
+            Citations from your isolated clinical archive will appear here.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         TAB 4: MEDGEMMA OPEN-SOURCE RUNTIME CONFIGURATION
+         ==================================================================== -->
+    <section id="cViewDeploy" class="hidden">
+      <div class="share-grid">
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div class="module-index">MEDGEMMA OPEN-SOURCE RUNTIME</div>
+            <h3 style="font-size:18px;">Connect Live Open-Source MedGemma</h3>
+            <p style="font-size:13px;color:var(--slate);margin-top:4px;">
+              Connect AIIN Clinical to your self-hosted GPU vLLM server, local Ollama MedGemma daemon, or local LiteRT `.litertlm` checkpoint.
+              On CPU-only laptops, AIIN Clinical runs deterministic grounded synthesis with strict inline citations.
+            </p>
+          </div>
+          <form id="clinConfigForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <label class="field-label" for="cfgMedModel">Open-Source MedGemma Model</label>
+              <select class="select" id="cfgMedModel">
+                <option value="google/medgemma-4b-it">google/medgemma-4b-it (4B Multimodal / Text)</option>
+                <option value="google/medgemma-27b-text-it">google/medgemma-27b-text-it (27B High-Reasoning Text)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="cfgApiUrl">Self-Hosted vLLM / llama.cpp / TGI OpenAI-Compatible Base URL</label>
+              <input type="url" class="input mono" id="cfgApiUrl" placeholder="e.g., http://127.0.0.1:8001" />
+            </div>
+            <div>
+              <label class="field-label" for="cfgOllamaModel">Local Ollama MedGemma Model Tag (Optional)</label>
+              <input type="text" class="input mono" id="cfgOllamaModel" placeholder="e.g., alibayram/medgemma:4b" />
+            </div>
+            <div>
+              <label class="field-label" for="cfgLitertPath">Local LiteRT-LM `.litertlm` Path (Optional)</label>
+              <input type="text" class="input mono" id="cfgLitertPath" placeholder="e.g., ~/.litert-lm/models/medgemma-4b.litertlm" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="btnSaveClinConfig">Save &amp; Probe MedGemma Runtime</button>
+          </form>
+        </div>
+
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:14px;">
+          <div>
+            <div class="module-index">OPEN-SOURCE DEPLOYMENT COMMANDS</div>
+            <h3 style="font-size:18px;">Run Open-Source MedGemma Locally or on GPU</h3>
+          </div>
+          <div>
+            <div class="field-label">Option A — Local Ollama</div>
+            <div class="code-snippet">ollama run alibayram/medgemma:4b</div>
+          </div>
+          <div>
+            <div class="field-label">Option B — Production GPU vLLM Server</div>
+            <div class="code-snippet">vllm serve google/medgemma-4b-it --host 0.0.0.0 --port 8001 --dtype bfloat16</div>
+          </div>
+          <div>
+            <div class="field-label">Option C — Docker Compose (AIIN + Ollama Sidecar)</div>
+            <div class="code-snippet">docker compose --profile medgemma up -d</div>
+          </div>
+          <div id="clinRuntimeMeta" class="card-alabaster" style="padding:12px 14px;font-size:12.5px;color:var(--slate);"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      const state = { files: [], status: null, lastCites: [], docType: "SOAP Note Draft" };
+
+      function toast(msg, err = false) {
+        const el = document.createElement("div");
+        el.className = "toast" + (err ? " error" : "");
+        el.textContent = msg;
+        $("toastStack").appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      async function api(url, opts = {}) {
+        const r = await fetch(url, opts);
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.detail || "Request failed");
+        return data;
+      }
+
+      function fmtAnswer(text) {
+        return esc(text)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\[(Clinical\s+)?Source:\s*([^,\]]+),\s*Page\s*(\d+)\]/g, (_, pfx, fn, pg) =>
+            `<button type="button" class="citation-tag" data-cf="${esc(fn.trim())}" data-cp="${esc(pg)}">[Clinical Source: ${esc(fn.trim())}, Page ${esc(pg)}]</button>`
+          )
+          .replace(/^- (.+)$/gm, '<div style="padding-left:14px;text-indent:-10px;margin:3px 0;">&bull; $1</div>')
+          .replace(/\n/g, "<br />");
+      }
+
+      function switchTab(tab) {
+        ["ingest", "qa", "docs", "deploy"].forEach((t) => {
+          $("cView" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        });
+        document.querySelectorAll("[data-ctab]").forEach((b) => b.classList.toggle("active", b.dataset.ctab === tab));
+      }
+
+      async function refresh() {
+        const data = await api("/api/clinical/status");
+        state.status = data;
+        $("clinEngineLabel").textContent = data.engine.label;
+        $("clinModelReadout").textContent = data.engine.selected_model;
+        $("cBadgeDocs").textContent = data.stats.documents;
+        $("cMetricDocs").textContent = data.stats.documents;
+        $("cMetricChunks").textContent = data.stats.chroma_chunks ?? data.stats.chunks;
+        $("cMetricDiffs").textContent = data.stats.diffs;
+        $("cMetricDrafts").textContent = data.stats.generated_docs;
+
+        const docs = data.documents || [];
+        $("btnClinGoQa").style.display = docs.length ? "inline-flex" : "none";
+        $("btnClinReset").classList.toggle("hidden", !docs.length);
+        $("clinDocsCard").classList.toggle("hidden", !docs.length);
+        $("clinDocsTbody").innerHTML = docs.map((d) => `
+          <tr>
+            <td><strong>${esc(d.filename)}</strong><div style="font-size:11.5px;color:var(--muted);">${esc(d.summary_preview.slice(0, 110))}</div></td>
+            <td><span class="format-chip">${esc(d.file_type)}</span></td>
+            <td class="mono">v${d.version}</td>
+            <td class="tabular">${d.page_count}p / ${d.chunk_count}c</td>
+            <td class="mono" style="font-size:11.5px;color:var(--muted);">${esc(d.sha256_hash.slice(0, 12))}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn btn-danger btn-sm" data-cdel-id="${d.id}" data-cdel-name="${esc(d.filename)}">Delete</button>
+            </td>
+          </tr>`).join("");
+
+        const opts = docs.map((d) => `<option value="${esc(d.filename)}">${esc(d.filename)} (v${d.version})</option>`).join("");
+        $("clinDocFilter").innerHTML = `<option value="">All Clinical Documents (${docs.length})</option>` + opts;
+        $("clinDraftRef").innerHTML = `<option value="">All Clinical Archive (${docs.length})</option>` + opts;
+
+        const prompts = data.starter_prompts || [];
+        $("clinChipsGrid").innerHTML = prompts.length
+          ? prompts.map((p) => `<button type="button" class="prompt-chip" data-cq="${esc(p.prompt)}"><span class="prompt-chip-role">${esc(p.role_label)}</span><span class="prompt-chip-title">${esc(p.title)}</span><span class="prompt-chip-file">${esc(p.source_file)}</span></button>`).join("")
+          : '<div style="grid-column:1/-1;font-size:13px;color:var(--muted);">No clinical files indexed yet. Upload your own clinical documents on the Clinical Vault tab to generate starter queries.</div>';
+
+        const cfg = data.engine.config || {};
+        $("cfgMedModel").value = cfg.selected_model || "google/medgemma-4b-it";
+        $("cfgApiUrl").value = cfg.api_url || "";
+        $("cfgOllamaModel").value = cfg.ollama_model || "";
+        $("cfgLitertPath").value = cfg.litert_path || "";
+        $("clinRuntimeMeta").innerHTML = `
+          <div><strong>Active Engine:</strong> ${esc(data.engine.label)}</div>
+          <div><strong>Isolated Storage:</strong> <span class="mono">${esc(data.engine.isolation.sqlite_db)}</span> + <span class="mono">${esc(data.engine.isolation.chroma_dir)}/</span></div>
+          <div><strong>vLLM Endpoint Live:</strong> ${data.engine.openai_endpoint_live ? "Yes" : "Not configured"} · <strong>Local Ollama MedGemma:</strong> ${esc(data.engine.ollama_medgemma_model || "Not running")}</div>`;
+      }
+
+      function renderQueue() {
+        $("clinQueue").classList.toggle("hidden", !state.files.length);
+        $("btnClinTrain").disabled = !state.files.length;
+        $("clinQueueCount").textContent = state.files.length;
+        $("clinQueueList").innerHTML = state.files.map((f, i) => `
+          <div class="queue-item"><strong>${esc(f.name)}</strong><button type="button" class="btn btn-ghost btn-sm" data-rm="${i}">Remove</button></div>`).join("");
+      }
+
+      async function ingest() {
+        if (!state.files.length) return;
+        $("clinProgress").classList.remove("hidden");
+        $("clinProgressFill").style.width = "40%";
+        $("clinProgressPct").textContent = "40%";
+        $("clinProgressText").textContent = "Parsing your clinical documents & indexing isolated ChromaDB...";
+        try {
+          const fd = new FormData();
+          state.files.forEach((f) => fd.append("files", f));
+          await api("/api/clinical/ingest", { method: "POST", body: fd });
+          $("clinProgressFill").style.width = "100%";
+          $("clinProgressPct").textContent = "100%";
+          $("clinProgressText").textContent = "Clinical vault ready — opening MedGemma Q&A...";
+          state.files = [];
+          renderQueue();
+          await refresh();
+          toast("Clinical documents indexed into isolated MedGemma vault.");
+          setTimeout(() => { $("clinProgress").classList.add("hidden"); switchTab("qa"); }, 450);
+        } catch (err) {
+          $("clinProgress").classList.add("hidden");
+          toast(err.message, true);
+        }
+      }
+
+      async function deleteClinicalDoc(id, name) {
+        if (!confirm(`Permanently delete "${name}" from your isolated AIIN Clinical vault?`)) return;
+        try {
+          const res = await api(`/api/clinical/documents/${id}`, { method: "DELETE" });
+          toast(`Deleted "${res.deleted}" (${res.removed_chunks} clinical chunks removed).`);
+          await refresh();
+        } catch (err) { toast(err.message, true); }
+      }
+
+      async function resetClinicalVault() {
+        if (!confirm("Permanently clear ALL documents, vectors, drafts, and chat history in AIIN Clinical?")) return;
+        try {
+          await api("/api/clinical/reset", { method: "POST" });
+          toast("Clinical vault cleared completely.");
+          await refresh();
+        } catch (err) { toast(err.message, true); }
+      }
+
+      function renderEvidence(cites, fn = "", pg = "") {
+        $("clinEvidenceList").innerHTML = cites.length
+          ? cites.map((c) => {
+              const hi = fn && c.filename === fn && String(c.page_number) === String(pg);
+              return `<div class="evidence-item ${hi ? "highlighted" : ""}"><div style="margin-bottom:6px;"><span class="citation-tag" style="margin:0;">${esc(c.citation)}</span></div><div style="color:var(--slate);line-height:1.5;">${esc(c.excerpt || c.text)}</div></div>`;
+            }).join("")
+          : '<div style="font-size:12.5px;color:var(--muted);">No clinical citations.</div>';
+      }
+
+      function addBubble(role, text, cites = [], eng = "") {
+        const div = document.createElement("div");
+        div.className = "chat-msg " + role;
+        div.innerHTML = `<div class="chat-msg-role">${role === "user" ? "Clinician" : esc("AIIN Clinical · " + (eng || "MedGemma"))}</div><div>${role === "user" ? esc(text) : fmtAnswer(text)}</div>`;
+        $("clinMessages").appendChild(div);
+        $("clinMessages").scrollTop = $("clinMessages").scrollHeight;
+        if (cites.length) { state.lastCites = cites; renderEvidence(cites); }
+      }
+
+      async function askMedGemma(q) {
+        const text = (q ?? $("clinChatInput").value).trim();
+        if (!text) return;
+        $("clinChatInput").value = "";
+        $("btnClinSend").disabled = true;
+        addBubble("user", text);
+        try {
+          const res = await api("/api/clinical/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: text,
+              clinical_mode: $("clinModeSelect").value,
+              filename_filter: $("clinDocFilter").value || null,
+            }),
+          });
+          addBubble("assistant", res.answer, res.citations || [], res.engine_used);
+        } catch (err) {
+          addBubble("assistant", "Error: " + err.message);
+        } finally {
+          $("btnClinSend").disabled = false;
+        }
+      }
+
+      // Wire events
+      document.querySelectorAll("[data-ctab]").forEach((b) => b.addEventListener("click", () => switchTab(b.dataset.ctab)));
+      $("btnClinGoQa").addEventListener("click", () => switchTab("qa"));
+      $("btnClinEnterQa2").addEventListener("click", () => switchTab("qa"));
+      const dz = $("clinDropzone"), fi = $("clinFileInput");
+      dz.addEventListener("click", () => fi.click());
+      dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("dragover"); state.files.push(...e.dataTransfer.files); renderQueue(); });
+      fi.addEventListener("change", () => { state.files.push(...fi.files); fi.value = ""; renderQueue(); });
+      $("clinQueueList").addEventListener("click", (e) => { const b = e.target.closest("[data-rm]"); if (b) { state.files.splice(Number(b.dataset.rm), 1); renderQueue(); } });
+      $("btnClinClearQueue").addEventListener("click", () => { state.files = []; renderQueue(); });
+      $("btnClinTrain").addEventListener("click", () => ingest());
+      $("btnClinReset").addEventListener("click", resetClinicalVault);
+      $("btnClinResetTable").addEventListener("click", resetClinicalVault);
+      $("clinDocsTbody").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-cdel-id]");
+        if (b) deleteClinicalDoc(b.dataset.cdelId, b.dataset.cdelName);
+      });
+      $("clinChipsGrid").addEventListener("click", (e) => { const c = e.target.closest("[data-cq]"); if (c) askMedGemma(c.dataset.cq); });
+      $("clinChatForm").addEventListener("submit", (e) => { e.preventDefault(); askMedGemma(); });
+      $("clinMessages").addEventListener("click", (e) => { const t = e.target.closest("[data-cf]"); if (t) renderEvidence(state.lastCites, t.dataset.cf, t.dataset.cp); });
+
+      $("clinDocTypeGrid").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-cdoctype]");
+        if (!b) return;
+        state.docType = b.dataset.cdoctype;
+        $("clinDocTypeGrid").querySelectorAll(".doc-type-btn").forEach((x) => x.classList.toggle("active", x === b));
+      });
+      $("clinDraftForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("btnClinDraft").disabled = true;
+        try {
+          const res = await api("/api/clinical/draft", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              doc_type: state.docType,
+              title: $("clinDraftTitle").value.trim(),
+              clinical_context: $("clinDraftContext").value.trim(),
+              reference_filename: $("clinDraftRef").value || null,
+            }),
+          });
+          $("clinDraftOutput").value = res.content;
+          $("clinDraftHeading").textContent = `${res.doc_type}: ${res.title}`;
+          const tags = [...new Set((res.citations || []).map((c) => c.citation))];
+          $("clinDraftCites").innerHTML = tags.map((t) => `<span class="citation-tag">${esc(t)}</span>`).join(" ");
+          toast("Clinical document drafted & saved to isolated archive.");
+          refresh();
+        } catch (err) { toast(err.message, true); }
+        finally { $("btnClinDraft").disabled = false; }
+      });
+      $("btnClinCopyDraft").addEventListener("click", () => { navigator.clipboard?.writeText($("clinDraftOutput").value); toast("Clinical draft copied."); });
+      $("btnClinDownloadDraft").addEventListener("click", () => {
+        const txt = $("clinDraftOutput").value;
+        if (!txt.trim()) return;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
+        a.download = "aiin_clinical_draft.txt";
+        a.click();
+      });
+      $("clinConfigForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await api("/api/clinical/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            selected_model: $("cfgMedModel").value,
+            api_url: $("cfgApiUrl").value.trim(),
+            ollama_model: $("cfgOllamaModel").value.trim(),
+            litert_path: $("cfgLitertPath").value.trim(),
+          }),
+        });
+        await refresh();
+        toast("Updated MedGemma runtime configuration.");
+      });
+
+      refresh();
+    })();
+  </script>
+</body>
+</html>

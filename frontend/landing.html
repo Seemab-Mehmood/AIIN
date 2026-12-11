@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIIN (AI IN) — Private AI Into Your Home, Office &amp; Clinic | MOLAB PAKISTAN</title>
+  <meta name="description" content="AIIN means AI IN — bringing private, helpful Artificial Intelligence into your home, office, and clinic. Runs locally on your own computer with only your own documents." />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg" />
+  <link rel="stylesheet" href="/css/aiin.css?v=6" />
+  <style>
+    .landing-hero {
+      background: linear-gradient(145deg, #071947 0%, #0A2463 38%, #0A5E56 82%, #0D9473 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 54px 44px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 64px -20px rgba(10, 36, 99, 0.45);
+      margin-bottom: 38px;
+    }
+    .landing-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 86% 18%, rgba(132, 196, 164, 0.26), transparent 46%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(270px, 0.75fr);
+      gap: 34px;
+      align-items: center;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #D1FAE5;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .hero-h1 {
+      font-size: clamp(32px, 4.3vw, 50px);
+      line-height: 1.1;
+      color: #FFFFFF;
+      margin-bottom: 16px;
+      letter-spacing: -0.03em;
+    }
+    .hero-p {
+      font-size: 16.5px;
+      line-height: 1.65;
+      color: rgba(241, 250, 248, 0.92);
+      max-width: 630px;
+      margin-bottom: 26px;
+    }
+    .hero-brand-card {
+      background: rgba(255, 255, 255, 0.97);
+      color: #0B132B;
+      border-radius: 20px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(5, 20, 56, 0.35);
+    }
+    .hero-brand-card img {
+      width: 136px;
+      height: 136px;
+      border-radius: 18px;
+      object-fit: cover;
+      margin-bottom: 14px;
+      border: 1px solid rgba(10, 36, 99, 0.12);
+    }
+    .meaning-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 42px;
+    }
+    .meaning-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow-xs);
+    }
+    .video-shell {
+      background: #0B132B;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(13, 148, 115, 0.28);
+    }
+    .video-shell video {
+      width: 100%;
+      border-radius: 12px;
+      display: block;
+      background: #07142C;
+      aspect-ratio: 16 / 9;
+    }
+    .chapter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .chapter-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(132, 196, 164, 0.34);
+      background: rgba(255, 255, 255, 0.07);
+      color: #E2F8F0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chapter-btn:hover { background: #0D9473; border-color: #0D9473; color: #FFFFFF; }
+    .editions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      margin-top: 22px;
+    }
+    .edition-card {
+      border-radius: 18px;
+      padding: 28px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .edition-card.clinical-featured {
+      background: linear-gradient(165deg, #FFFFFF 0%, #EDFBF6 100%);
+      border: 1.5px solid rgba(13, 148, 115, 0.42);
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .step-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-xs);
+    }
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--gradient-molab);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .price-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .price-card.featured {
+      border: 2px solid var(--emerald);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F1FBF7 100%);
+      box-shadow: var(--shadow-md);
+    }
+    .price-amount {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.05;
+    }
+    .check-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+      color: var(--slate);
+    }
+    .check-list li::before {
+      content: "✓ ";
+      color: var(--emerald);
+      font-weight: 800;
+    }
+    .os-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-block { margin-top: 54px; }
+    @media (max-width: 980px) {
+      .hero-grid, .editions-grid, .pricing-grid, .meaning-strip, .steps-grid { grid-template-columns: 1fr; }
+      .landing-hero { padding: 34px 24px; }
+      .upgrade-split { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" style="display:flex;align-items:center;text-decoration:none;">
+          <img src="/assets/logo.svg" alt="AIIN (AI IN) — MOLAB PAKISTAN" class="brand-logo" />
+        </a>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main Menu">
+        <a href="#explainer-video" class="nav-tab">Watch Video</a>
+        <a href="#how-it-works" class="nav-tab">How It Works</a>
+        <a href="#editions" class="nav-tab">Home, Office &amp; Clinical</a>
+        <a href="#pricing" class="nav-tab">Plans &amp; Pricing</a>
+        <a href="#run-locally" class="nav-tab">Install on Your PC</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/clinical" class="btn btn-sm" style="border-color:var(--emerald-border);color:var(--forest);">AIIN Clinical</a>
+        <a href="/app" class="btn btn-navy btn-sm">Try Workspace</a>
+        <a href="/api/download-local-kit" class="btn btn-primary btn-sm">Download Free</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ====================================================================
+         1. WELCOME HERO — WHAT DOES AIIN ("AI IN") MEAN?
+         ==================================================================== -->
+    <section class="landing-hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow">AIIN = AI IN · BRINGING AI INTO YOUR HOME</div>
+          <h1 class="hero-h1">AI Into Your Home, Office &amp; Clinic — Safely On Your Own Computer.</h1>
+          <p class="hero-p">
+            New to <strong>AIIN</strong>? It simply means <strong>"AI IN."</strong> Instead of sending your private family papers,
+            business files, or medical documents <em>out</em> to someone else's cloud, AIIN brings smart, helpful AI
+            <strong>safely inside your own device</strong>. Add only your own files, get clear answers with exact page references, and delete anything in one click.
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <a href="#explainer-video" class="btn btn-primary btn-lg" style="background:#FFFFFF;color:#0A2463;border-color:#FFFFFF;box-shadow:0 12px 28px rgba(0,0,0,0.2);">
+              &#9654; Watch Welcome Video (1 Min)
+            </a>
+            <a href="/api/download-local-kit" class="btn btn-primary btn-lg">
+              &#11015; Download Free For Your Computer
+            </a>
+            <a href="/clinical" class="btn btn-lg" style="background:rgba(255,255,255,0.12);color:#FFFFFF;border-color:rgba(255,255,255,0.28);">
+              AIIN Clinical &rarr;
+            </a>
+          </div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:12.5px;color:#D1FAE5;font-weight:600;">
+            <span>&#10003; Built for Complete Beginners</span>
+            <span>&#10003; Only Your Own Files — Delete Anytime</span>
+            <span>&#10003; Works Anywhere Worldwide</span>
+          </div>
+        </div>
+
+        <div class="hero-brand-card">
+          <img src="/assets/molab-logo.jpg" alt="MOLAB PAKISTAN" />
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;color:#0D9473;margin-bottom:4px;">BY MOLAB PAKISTAN</div>
+          <h3 style="font-size:19px;color:#0A2463;margin-bottom:6px;">What Does "AI IN" Mean?</h3>
+          <p style="font-size:13.5px;color:#475569;margin-bottom:16px;">
+            Your files never leave your home or workplace. AI comes <strong>in</strong> to help you privately.
+          </p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <a href="/app" class="btn btn-navy btn-sm">Open AIIN App</a>
+            <a href="/clinical" class="btn btn-primary btn-sm">Open AIIN Clinical</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plain-Language Meaning Strip -->
+    <section class="meaning-strip" aria-label="What AI IN means">
+      <div class="meaning-card">
+        <div class="section-kicker" style="margin-bottom:4px;">AI Into Your Home</div>
+        <h3 style="font-size:17px;margin-bottom:6px;">Keep Personal Papers Private</h3>
+        <p style="font-size:13.5px;">Organize study notes, personal records, receipts, or manuals on your own laptop without uploading private life details online.</p>
+      </div>
+      <div class="meaning-card">
+        <div class="section-kicker" style="margin-bottom:4px;">AI Into Your Office</div>
+        <h3 style="font-size:17px;margin-bottom:6px;">Instant Answers For Your Team</h3>
+        <p style="font-size:13.5px;">Upload company handbooks, policies, or spreadsheets so staff get fast, accurate answers and draft letters in seconds.</p>
+      </div>
+      <div class="meaning-card">
+        <div class="section-kicker" style="margin-bottom:4px;">AI Into Your Clinic</div>
+        <h3 style="font-size:17px;margin-bottom:6px;">Separate Clinical AI (MedGemma)</h3>
+        <p style="font-size:13.5px;">Doctors, nurses, and clinics get a dedicated, isolated <strong>AIIN Clinical</strong> edition by MOLAB PAKISTAN for medical guidelines and care notes.</p>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         2. FIRST-TIME VISITOR EXPLAINER VIDEO (AI INTO YOUR HOME — AI IN)
+         ==================================================================== -->
+    <section id="explainer-video" class="section-block" style="margin-top:8px;">
+      <div style="margin-bottom:18px;">
+        <div class="section-kicker">Start Here · No Prior Knowledge Needed</div>
+        <h2 class="section-title">Watch: What Does AIIN ("AI Into Your Home") Mean &amp; How It Works</h2>
+        <p class="section-sub">
+          Press play for a clear, friendly walkthrough explaining why we bring AI into your computer, how to add or delete your own files, how AIIN Clinical helps medical teams, and how anyone anywhere in the world can run it in minutes.
+        </p>
+      </div>
+
+      <div class="video-shell">
+        <video id="explainerVideo" controls playsinline preload="metadata" poster="/assets/aiin-explainer-poster.jpg?v=2">
+          <source src="/assets/aiin-explainer.mp4?v=2" type="video/mp4" />
+          Your browser cannot play the video directly. <a href="/assets/aiin-explainer.mp4?v=2">Download the welcome video</a>.
+        </video>
+        <div class="chapter-bar" aria-label="Video Chapters">
+          <button type="button" class="chapter-btn" data-seek="0">1. What Does AIIN Mean? (0:00)</button>
+          <button type="button" class="chapter-btn" data-seek="20">2. Why Keep AI at Home? (0:20)</button>
+          <button type="button" class="chapter-btn" data-seek="37">3. Easy Setup Worldwide (0:37)</button>
+          <button type="button" class="chapter-btn" data-seek="52">4. Add &amp; Delete Your Files (0:52)</button>
+          <button type="button" class="chapter-btn" data-seek="70">5. AIIN Clinical (1:10)</button>
+          <button type="button" class="chapter-btn" data-seek="87">6. Free &amp; Paid Plans (1:27)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. HOW IT WORKS — 3 SIMPLE STEPS FOR EVERYONE
+         ==================================================================== -->
+    <section id="how-it-works" class="section-block">
+      <div class="section-kicker">Simple For Anyone Around The World</div>
+      <h2 class="section-title">How to Use AIIN in 3 Everyday Steps</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Download &amp; Open on Your Computer</h3>
+          <p style="font-size:13.5px;">Download AIIN free from this page and open it on Windows, Mac, or Linux. It opens right inside your regular web browser — privately on your own device.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Drop In Your Own Documents</h3>
+          <p style="font-size:13.5px;">AIIN starts completely empty so you only work with your own PDFs, Word files, text notes, or spreadsheets. You can permanently delete any document in one click whenever you want.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Ask Questions, Draft &amp; Grow</h3>
+          <p style="font-size:13.5px;">Type questions in normal everyday language and see exact page references for every answer. Start free forever, and upgrade your plan offline anytime your needs grow.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         4. TWO CLEAR SPACES (HOME & OFFICE vs. AIIN CLINICAL)
+         ==================================================================== -->
+    <section id="editions" class="section-block">
+      <div class="section-kicker">Two Clean, Separate Experiences</div>
+      <h2 class="section-title">Pick the Right Space for Your Everyday Use</h2>
+      <div class="editions-grid">
+        <article class="edition-card">
+          <div>
+            <div style="margin-bottom:12px;">
+              <span class="tier-tag standard">HOME, STUDY &amp; OFFICE</span>
+            </div>
+            <h3 style="font-size:23px;margin-bottom:8px;">AIIN Workspace</h3>
+            <p style="margin-bottom:16px;">Your private assistant for household records, research papers, or office manuals — running safely inside your own computer.</p>
+            <ul class="check-list">
+              <li>Ask questions about your own files with exact page references</li>
+              <li>Share answers easily with family or staff on your local Wi-Fi</li>
+              <li>Write Official Letters, Memos, Policy Summaries &amp; step-by-step guides</li>
+              <li>Track changes whenever you update a document</li>
+              <li>Delete any file or clear everything in one click</li>
+            </ul>
+          </div>
+          <div style="padding-top:14px;border-top:1px solid var(--border-hairline);">
+            <a href="/app" class="btn btn-navy">Explore AIIN Workspace &rarr;</a>
+          </div>
+        </article>
+
+        <article class="edition-card clinical-featured">
+          <div>
+            <div style="margin-bottom:12px;">
+              <span class="tier-tag premium">MOLAB PAKISTAN · HEALTHCARE</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+              <img src="/assets/molab-logo.jpg" alt="MOLAB PAKISTAN" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid var(--emerald-border);" />
+              <h3 style="font-size:23px;color:var(--navy);">AIIN Clinical</h3>
+            </div>
+            <p style="margin-bottom:16px;">A dedicated, completely separate space for doctors, clinics, and medical students using open-source <strong>MedGemma</strong> strictly over your uploaded clinical guidelines and references.</p>
+            <ul class="check-list">
+              <li>100% separate storage — never mixes with personal or office files</li>
+              <li>Answers every clinical question with exact guideline page references</li>
+              <li>Draft structured SOAP notes, checklists &amp; clear patient discharge guides</li>
+              <li>Works locally with open-source MedGemma on your clinic computer or server</li>
+              <li>Starts completely empty — upload your own guidelines &amp; delete anytime</li>
+            </ul>
+          </div>
+          <div style="padding-top:14px;border-top:1px solid var(--emerald-border);">
+            <a href="/clinical" class="btn btn-primary">Explore AIIN Clinical &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. SIMPLE PLANS, FEE PAYMENT & HOW TO UPGRADE
+         ==================================================================== -->
+    <section id="pricing" class="section-block">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+        <div>
+          <div class="section-kicker">Simple &amp; Transparent Pricing</div>
+          <h2 class="section-title">Start Free Forever. Upgrade Anytime.</h2>
+          <p class="section-sub">Use AIIN free on your own computer for as long as you like. Upgrade only when you want advanced writing, tracking, visual guides, or AIIN Clinical Pro.</p>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:5px;border-radius:999px;background:#FFFFFF;border:1px solid var(--border-hairline);">
+          <button type="button" class="btn btn-navy btn-sm" id="btnBillMonthly" style="border-radius:999px;">Monthly</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnBillAnnual" style="border-radius:999px;">Annual (Save 17%)</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid" id="pricingGrid"></div>
+
+      <!-- Plain-English How to Upgrade Your Subscription Box -->
+      <div class="card card-pad" style="margin-top:22px;background:linear-gradient(135deg,#FFFFFF 0%,#F0F9F6 100%);border-color:var(--emerald-border);">
+        <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:24px;align-items:center;" class="upgrade-split">
+          <div>
+            <div class="section-kicker" style="margin-bottom:4px;">No Account Confusion · Works Offline</div>
+            <h3 style="font-size:20px;margin-bottom:10px;">How to Pay &amp; Update Your Plan Inside Your Local App</h3>
+            <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--slate);">
+              <li>Click <strong>Pay Fee &amp; Activate</strong> on your chosen plan and complete payment (Card, International Bank Transfer, or Pakistan Raast / JazzCash / EasyPaisa).</li>
+              <li>We send your personal <strong>license key file</strong> (<code>license.key</code>) directly to your email.</li>
+              <li>Open AIIN on your computer, click the <strong>License</strong> button at the top right, and upload your <code>license.key</code> file.</li>
+              <li>Your new features turn on right away — and all of your saved files stay completely untouched.</li>
+            </ol>
+          </div>
+          <div class="card card-pad" style="padding:20px;text-align:center;">
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:var(--emerald);margin-bottom:6px;">GLOBAL &amp; PAKISTAN PAYMENTS</div>
+            <div style="font-weight:800;color:var(--navy);font-size:15.5px;margin-bottom:8px;">Ready to Upgrade Your Plan?</div>
+            <div style="font-size:12.5px;color:var(--slate);margin-bottom:16px;">Visa / Mastercard · Bank Transfer / IBAN · Raast / JazzCash / EasyPaisa</div>
+            <button type="button" class="btn btn-primary" id="btnOpenCheckoutDirect" style="width:100%;">Pay Fee &amp; Request License Key</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. SIMPLE "INSTALL & RUN ON YOUR COMPUTER" GUIDE
+         ==================================================================== -->
+    <section id="run-locally" class="section-block">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px;">
+        <div>
+          <div class="section-kicker">Bring AI Into Your Home</div>
+          <h2 class="section-title">How to Install &amp; Run AIIN on Your Own Computer</h2>
+          <p class="section-sub">Follow the 3 short steps for your computer below. Everything stays 100% private on your own machine.</p>
+        </div>
+        <a href="/api/download-local-kit" class="btn btn-primary btn-lg">&#11015; Download AIIN Free (.zip)</a>
+      </div>
+
+      <div class="card card-pad">
+        <div class="os-tabs" id="osTabs">
+          <button type="button" class="btn btn-navy btn-sm" data-os="windows">Windows Computer</button>
+          <button type="button" class="btn btn-sm" data-os="maclinux">Mac &amp; Linux</button>
+          <button type="button" class="btn btn-sm" data-os="medgemma">Optional: AIIN Clinical + MedGemma</button>
+        </div>
+
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+            <strong id="osGuideTitle" style="color:var(--navy);font-size:14.5px;">Windows Setup (3 Simple Steps)</strong>
+            <button type="button" class="btn btn-sm" id="btnCopyOsCmd">Copy Steps</button>
+          </div>
+          <pre class="code-snippet" id="osCodePre"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top:1px solid var(--border-hairline);background:#FFFFFF;padding:28px 24px;margin-top:42px;">
+    <div style="max-width:1380px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <img src="/assets/logo-mark.svg" alt="AIIN" width="26" height="26" />
+        <strong style="color:var(--navy);">AIIN ("AI IN") &amp; AIIN Clinical · MOLAB PAKISTAN</strong>
+      </div>
+      <div style="display:flex;gap:18px;flex-wrap:wrap;">
+        <a href="#explainer-video">Welcome Video</a>
+        <a href="/app">AIIN Workspace</a>
+        <a href="/clinical">AIIN Clinical</a>
+        <a href="#pricing">Plans &amp; Pricing</a>
+        <a href="/api/download-local-kit">Download Free</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================
+       SUBSCRIPTION FEE PAYMENT MODAL
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <div class="section-kicker" style="margin-bottom:2px;">Simple Plan Upgrade</div>
+          <h2 id="checkoutTitle" style="font-size:18px;">Pay Subscription Fee &amp; Request License Key</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseCheckout">&times; Close</button>
+      </div>
+      <div class="modal-body">
+        <form id="checkoutForm" style="display:flex;flex-direction:column;gap:13px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label class="field-label" for="coTier">Choose Plan</label>
+              <select class="select" id="coTier">
+                <option value="STANDARD">Standard ($29/mo · $290/yr)</option>
+                <option value="PREMIUM">Premium + AIIN Clinical Pro ($79/mo · $790/yr)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="coCycle">Billing Period</label>
+              <select class="select" id="coCycle">
+                <option value="monthly">Monthly</option>
+                <option value="annual">Annual (Save 17%)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="coOrg">Your Name, Office, or Clinic Name</label>
+            <input type="text" class="input" id="coOrg" placeholder="e.g., Family Home / City Clinic / Office Name" required />
+          </div>
+          <div>
+            <label class="field-label" for="coEmail">Email Address (where we send your license.key)</label>
+            <input type="email" class="input" id="coEmail" placeholder="you@example.com" required />
+          </div>
+          <div>
+            <label class="field-label" for="coMethod">Preferred Payment Method</label>
+            <select class="select" id="coMethod">
+              <option value="International Card / Stripe">Card (Visa / Mastercard / Apple Pay)</option>
+              <option value="Bank Transfer / IBAN & SWIFT">Bank Transfer / IBAN (Pakistan &amp; International)</option>
+              <option value="Raast / JazzCash / EasyPaisa (PK)">Pakistan Transfer (Raast / JazzCash / EasyPaisa)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="coNotes">Optional Note</label>
+            <input type="text" class="input" id="coNotes" placeholder="e.g., Upgrading from Free to Standard, or clinic team setup" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" id="btnSubmitOrder">Continue &amp; Get Payment Reference</button>
+        </form>
+
+        <div id="orderConfirmation" class="card-alabaster card-pad hidden" style="border-color:var(--emerald);background:var(--emerald-soft);">
+          <div style="font-size:11px;font-weight:800;letter-spacing:0.1em;color:var(--forest);">ORDER REFERENCE READY</div>
+          <div class="mono" id="orderRefDisplay" style="font-size:19px;font-weight:800;color:var(--navy);margin:6px 0;"></div>
+          <p id="orderSummaryText" style="font-size:13px;color:var(--obsidian);margin-bottom:12px;"></p>
+          <div style="font-size:12.5px;color:var(--slate);padding:10px 12px;background:#FFFFFF;border-radius:8px;border:1px solid var(--emerald-border);">
+            <strong>How to activate once paid:</strong> Open AIIN on your computer, click the top-right <strong>License</strong> button, and upload the <code>license.key</code> file sent to your email. Your upgraded features unlock immediately.
+          </div>
+          <div id="directPayLinkWrap" class="hidden" style="margin-top:12px;">
+            <a id="directPayLink" href="#" target="_blank" class="btn btn-primary" style="width:100%;">Proceed to Online Payment &#8599;</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      let billing = "monthly";
+      let pricingData = null;
+
+      function toast(msg, err = false) {
+        const el = document.createElement("div");
+        el.className = "toast" + (err ? " error" : "");
+        el.textContent = msg;
+        $("toastStack").appendChild(el);
+        setTimeout(() => el.remove(), 3400);
+      }
+
+      const OS_GUIDES = {
+        windows: {
+          title: "Windows Computer (3 Simple Steps)",
+          code: `Step 1: Click "Download AIIN Free (.zip)" above and unzip the folder (for example into C:\\AIIN).
+
+Step 2: Make sure Python 3.11 or 3.12 is installed (from python.org), then open PowerShell inside that folder and run:
+  python -m venv .venv
+  .venv\\Scripts\\pip install -r requirements.txt
+
+Step 3: Double-click start_aiin.bat (or run):
+  .venv\\Scripts\\python -m uvicorn backend.main:app --host 0.0.0.0 --port 8080
+
+Now open http://127.0.0.1:8080/app in your browser — AIIN is running privately inside your home!`,
+        },
+        maclinux: {
+          title: "Mac & Linux Computer (3 Simple Steps)",
+          code: `Step 1: Download and unzip AIIN_Local_Runner.zip, then open Terminal in that folder:
+  cd AIIN_Local
+
+Step 2: Install AIIN once:
+  python3 -m venv .venv
+  source .venv/bin/activate
+  pip install -r requirements.txt
+
+Step 3: Start AIIN privately on your computer:
+  uvicorn backend.main:app --host 0.0.0.0 --port 8080
+
+Open http://127.0.0.1:8080/app (or /clinical for AIIN Clinical) in your web browser.`,
+        },
+        medgemma: {
+          title: "Optional for Clinics: Running Open-Source MedGemma Locally",
+          code: `AIIN Clinical works right out of the box on any laptop.
+If your clinic or lab wants to attach Google's open-source MedGemma AI model locally:
+
+Option 1 (Easiest on a personal computer):
+  Install Ollama from ollama.com, then run:
+  ollama run alibayram/medgemma:4b
+
+Option 2 (Clinic / Hospital GPU Server):
+  vllm serve google/medgemma-4b-it --host 0.0.0.0 --port 8001 --dtype bfloat16
+
+Then open AIIN Clinical -> "MedGemma Runtime" and connect your local address.`,
+        },
+      };
+
+      function showOs(key) {
+        const g = OS_GUIDES[key] || OS_GUIDES.windows;
+        $("osGuideTitle").textContent = g.title;
+        $("osCodePre").textContent = g.code;
+        $("osTabs").querySelectorAll("[data-os]").forEach((b) => {
+          b.classList.toggle("btn-navy", b.dataset.os === key);
+        });
+      }
+
+      function renderPricing() {
+        if (!pricingData) return;
+        const tiers = pricingData.tiers || [];
+        const friendlyFeatures = {
+          FREE: [
+            "Run privately on your own Windows, Mac, or Linux computer",
+            "Upload your own PDFs, Word docs, notes & spreadsheets",
+            "Ask questions in everyday language with exact page citations",
+            "Delete any document or clear your vault anytime",
+            "Save and move your trained assistant between computers",
+          ],
+          STANDARD: [
+            "Everything included in Free Forever",
+            "Writing Assistant for Letters, Memos, Policies & SOPs",
+            "Automatic history & side-by-side tracking when documents change",
+            "Personal offline license key (no cloud login needed)",
+            "Email setup & support",
+          ],
+          PREMIUM: [
+            "Everything included in Standard",
+            "Turn documents into visual step-by-step slides & voiceover scripts",
+            "Full AIIN Clinical Pro (MOLAB PAKISTAN · MedGemma) for medical teams",
+            "Multi-computer license options for offices & clinics",
+            "Priority onboarding assistance",
+          ],
+        };
+
+        $("pricingGrid").innerHTML = tiers.map((t) => {
+          const price = billing === "annual" ? t.annual_usd : t.monthly_usd;
+          const period = price === 0 ? "forever" : billing === "annual" ? "/ year" : "/ month";
+          const isFeat = t.id === "PREMIUM";
+          const tagCls = t.id === "PREMIUM" ? "premium" : t.id === "STANDARD" ? "standard" : "free";
+          const feats = friendlyFeatures[t.id] || t.features;
+          const ctaHtml =
+            t.id === "FREE"
+              ? `<a href="/api/download-local-kit" class="btn btn-navy" style="width:100%;">Download Free</a>`
+              : `<button type="button" class="btn ${isFeat ? "btn-primary" : "btn-navy"}" style="width:100%;" data-buy-tier="${t.id}">Pay Fee &amp; Choose ${t.id}</button>`;
+          return `
+            <article class="price-card ${isFeat ? "featured" : ""}">
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <span class="tier-tag ${tagCls}">${esc(t.id)}</span>
+                  ${isFeat ? '<span style="font-size:11px;font-weight:800;color:var(--emerald);">MOST COMPLETE</span>' : ""}
+                </div>
+                <h3 style="font-size:20px;margin-bottom:8px;">${esc(t.name)}</h3>
+                <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:10px;">
+                  <span class="price-amount">$${price}</span>
+                  <span style="font-size:13px;color:var(--muted);">USD ${period}</span>
+                </div>
+                <p style="font-size:13px;margin-bottom:16px;">${esc(t.tagline)}</p>
+                <ul class="check-list">
+                  ${feats.map((f) => `<li>${esc(f)}</li>`).join("")}
+                </ul>
+              </div>
+              <div style="padding-top:14px;border-top:1px solid var(--border-hairline);">${ctaHtml}</div>
+            </article>`;
+        }).join("");
+      }
+
+      function openCheckout(tier = "STANDARD") {
+        $("coTier").value = tier === "PREMIUM" ? "PREMIUM" : "STANDARD";
+        $("coCycle").value = billing;
+        $("orderConfirmation").classList.add("hidden");
+        $("checkoutModal").classList.remove("hidden");
+      }
+
+      document.querySelectorAll("[data-seek]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = $("explainerVideo");
+          v.currentTime = Number(btn.dataset.seek);
+          v.play().catch(() => {});
+        });
+      });
+
+      $("btnBillMonthly").addEventListener("click", () => {
+        billing = "monthly";
+        $("btnBillMonthly").className = "btn btn-navy btn-sm";
+        $("btnBillAnnual").className = "btn btn-ghost btn-sm";
+        renderPricing();
+      });
+      $("btnBillAnnual").addEventListener("click", () => {
+        billing = "annual";
+        $("btnBillAnnual").className = "btn btn-navy btn-sm";
+        $("btnBillMonthly").className = "btn btn-ghost btn-sm";
+        renderPricing();
+      });
+
+      $("pricingGrid").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-buy-tier]");
+        if (b) openCheckout(b.dataset.buyTier);
+      });
+      $("btnOpenCheckoutDirect").addEventListener("click", () => openCheckout("PREMIUM"));
+      $("btnCloseCheckout").addEventListener("click", () => $("checkoutModal").classList.add("hidden"));
+      $("checkoutModal").addEventListener("click", (e) => {
+        if (e.target === $("checkoutModal")) $("checkoutModal").classList.add("hidden");
+      });
+
+      $("checkoutForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("btnSubmitOrder").disabled = true;
+        try {
+          const r = await fetch("/api/subscriptions/order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              tier: $("coTier").value,
+              billing_cycle: $("coCycle").value,
+              organization: $("coOrg").value.trim(),
+              email: $("coEmail").value.trim(),
+              payment_method: $("coMethod").value,
+              notes: $("coNotes").value.trim(),
+            }),
+          });
+          const data = await r.json();
+          if (!r.ok) throw new Error(data.detail || "Order failed");
+          $("orderRefDisplay").textContent = data.order.order_ref;
+          $("orderSummaryText").textContent = data.next_steps;
+          if (data.checkout_url) {
+            $("directPayLink").href = data.checkout_url;
+            $("directPayLinkWrap").classList.remove("hidden");
+          } else {
+            $("directPayLinkWrap").classList.add("hidden");
+          }
+          $("orderConfirmation").classList.remove("hidden");
+          toast("Order " + data.order.order_ref + " created!");
+        } catch (err) {
+          toast(err.message, true);
+        } finally {
+          $("btnSubmitOrder").disabled = false;
+        }
+      });
+
+      $("osTabs").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-os]");
+        if (b) showOs(b.dataset.os);
+      });
+      $("btnCopyOsCmd").addEventListener("click", () => {
+        navigator.clipboard?.writeText($("osCodePre").textContent);
+        toast("Setup steps copied.");
+      });
+
+      showOs("windows");
+      fetch("/api/pricing").then((r) => r.json()).then((d) => {
+        pricingData = d;
+        renderPricing();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+services:
+  aiin:
+    build: .
+    container_name: aiin-server
+    ports:
+      - "${AIIN_PORT:-8080}:8080"
+    environment:
+      - AIIN_HOST=0.0.0.0
+      - AIIN_PORT=8080
+      - AIIN_PUBLIC_URL=${AIIN_PUBLIC_URL:-}
+      - AIIN_MEDGEMMA_MODEL=${AIIN_MEDGEMMA_MODEL:-google/medgemma-4b-it}
+      - AIIN_MEDGEMMA_API_URL=${AIIN_MEDGEMMA_API_URL:-}
+      - AIIN_MEDGEMMA_OLLAMA_URL=${AIIN_MEDGEMMA_OLLAMA_URL:-http://ollama:11434}
+    volumes:
+      - aiin_data:/app/data
+      - aiin_exports:/app/exports
+    restart: unless-stopped
+
+  # Optional open-source MedGemma / Gemma local runtime sidecar:
+  # Run with: docker compose --profile medgemma up -d
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["medgemma"]
+    container_name: aiin-medgemma-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  aiin_data:
+  aiin_exports:
+  ollama_models:

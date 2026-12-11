@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIIN — Public Sharing &amp; Social Media Brand Toolkit (Instagram + LinkedIn)</title>
+  <meta name="description" content="Download official AIIN and AIIN Clinical (MedGemma) Instagram posts, carousels, stories, LinkedIn banners, OG cards, and ready-to-publish launch copy." />
+  <meta property="og:title" content="AIIN & AIIN Clinical — Social Media & Brand Press Kit" />
+  <meta property="og:image" content="/api/social-kit/asset/li_og_core.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg" />
+  <link rel="stylesheet" href="/css/aiin.css?v=4" />
+  <style>
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .asset-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .asset-preview-box {
+      background: #F3F4F6;
+      border-bottom: 1px solid #E5E7EB;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      max-height: 360px;
+      overflow: hidden;
+    }
+    .asset-preview-box img {
+      max-width: 100%;
+      max-height: 320px;
+      width: auto;
+      height: auto;
+      border: 1px solid #E5E7EB;
+      background: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+    }
+    .asset-meta {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .copy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+    @media (max-width: 960px) {
+      .asset-grid, .copy-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/" style="display:flex;align-items:center;text-decoration:none;">
+          <img src="/assets/logo.svg" alt="AIIN — Local Intelligence" class="brand-logo" />
+        </a>
+        <span class="engine-pill">
+          <span class="status-dot crimson"></span>
+          <span>Public Brand &amp; Social Media Kit</span>
+        </span>
+      </div>
+
+      <nav class="nav-tabs">
+        <a href="/" class="nav-tab" style="text-decoration:none;">Home &amp; Pricing</a>
+        <a href="/app" class="nav-tab" style="text-decoration:none;">AIIN Workspace</a>
+        <a href="/clinical" class="nav-tab" style="text-decoration:none;">AIIN Clinical (MedGemma)</a>
+        <span class="nav-tab active">Social Media Toolkit</span>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn btn-primary btn-sm" id="btnDownloadFullZip">Download Full Kit (.zip)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:22px;">
+      <div>
+        <div class="section-kicker">Instagram · LinkedIn · OpenGraph · Brand Logos</div>
+        <h1 class="section-title">AIIN &amp; AIIN Clinical Social Media Toolkit</h1>
+        <p class="section-sub">
+          Publication-ready Swiss white-and-red graphics sized natively for Instagram (1:1 Feed, 4:5 Carousel, 9:16 Story)
+          and LinkedIn (1200×627 Link Cards, 1584×396 Company Banner, 1200×1200 Infographic), plus executive launch copy.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a href="/assets/logo.svg" download="aiin_logo.svg" class="btn btn-sm">Download AIIN Logo SVG</a>
+        <a href="/assets/logo-clinical.svg" download="aiin_clinical_logo.svg" class="btn btn-sm">Download Clinical Logo SVG</a>
+      </div>
+    </div>
+
+    <!-- Live URL Customizer Bar -->
+    <div class="card-alabaster card-pad" style="margin-bottom:22px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:260px;">
+        <label class="field-label" for="publicUrlInput">Live Public URL Stamped Onto All Graphics &amp; Captions</label>
+        <input type="url" class="input mono" id="publicUrlInput" placeholder="https://your-live-aiin-url.com" />
+      </div>
+      <button class="btn btn-primary" id="btnApplyUrl">Update All Creatives &amp; Copy</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-obsidian btn-sm" data-pfilter="all">All (10)</button>
+        <button class="btn btn-sm" data-pfilter="Instagram">Instagram (6)</button>
+        <button class="btn btn-sm" data-pfilter="LinkedIn">LinkedIn (4)</button>
+      </div>
+    </div>
+
+    <!-- Visual Creatives Gallery -->
+    <div class="asset-grid" id="assetGrid"></div>
+
+    <!-- Ready-to-Post LinkedIn & Instagram Copywriting Decks -->
+    <div style="margin-top:34px;">
+      <div class="section-kicker">Ready-to-Publish Launch Copy</div>
+      <h2 style="font-size:22px;margin-bottom:6px;">LinkedIn Posts, Instagram Captions &amp; OpenGraph Tags</h2>
+      <p style="font-size:13.5px;color:var(--slate);">
+        Pre-formatted with your live URL above. Copy and pair directly with the exported PNG assets.
+      </p>
+      <div class="copy-grid" id="copyGrid"></div>
+    </div>
+  </main>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      const state = { filter: "all", data: null, publicUrl: window.location.origin };
+
+      function toast(msg, err = false) {
+        const el = document.createElement("div");
+        el.className = "toast" + (err ? " error" : "");
+        el.textContent = msg;
+        $("toastStack").appendChild(el);
+        setTimeout(() => el.remove(), 3200);
+      }
+
+      async function exportSvgAsPng(svgUrl, width, height, outFilename) {
+        try {
+          toast(`Rendering ${width}×${height} PNG...`);
+          const resp = await fetch(svgUrl);
+          const svgText = await resp.text();
+          const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+          const objUrl = URL.createObjectURL(blob);
+
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          await new Promise((resolve, reject) => {
+            img.onload = resolve;
+            img.onerror = reject;
+            img.src = objUrl;
+          });
+
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          URL.revokeObjectURL(objUrl);
+
+          const pngUrl = canvas.toDataURL("image/png");
+          const a = document.createElement("a");
+          a.href = pngUrl;
+          a.download = outFilename.replace(/\.svg$/i, ".png");
+          a.click();
+          toast(`Downloaded ${a.download}`);
+        } catch (err) {
+          toast("PNG export error: " + err.message, true);
+        }
+      }
+
+      function render() {
+        if (!state.data) return;
+        const encodedUrl = encodeURIComponent(state.publicUrl);
+        const assets = (state.data.assets || []).filter(
+          (a) => state.filter === "all" || a.platform === state.filter
+        );
+
+        $("assetGrid").innerHTML = assets.map((a) => {
+          const src = `${a.svg_url}?public_url=${encodedUrl}`;
+          const tagCls = a.platform === "Instagram" ? "premium" : "standard";
+          return `
+            <article class="asset-card">
+              <div class="asset-preview-box">
+                <img src="${src}" alt="${esc(a.title)}" loading="lazy" />
+              </div>
+              <div class="asset-meta">
+                <div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                    <span class="tier-tag ${tagCls}">${esc(a.platform)} · ${esc(a.category)}</span>
+                    <span class="mono" style="font-size:11.5px;color:var(--muted);">${esc(a.dimensions)}</span>
+                  </div>
+                  <h3 style="font-size:16px;margin-bottom:4px;">${esc(a.title)}</h3>
+                  <p style="font-size:12.5px;color:var(--slate);">${esc(a.description)}</p>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border-hairline);">
+                  <button type="button" class="btn btn-primary btn-sm" data-png-url="${src}" data-w="${a.width}" data-h="${a.height}" data-fn="${esc(a.filename)}">
+                    Export Full-Res PNG
+                  </button>
+                  <a href="${src}" download="${esc(a.filename)}" class="btn btn-sm">Download SVG</a>
+                  <a href="${src}" target="_blank" class="btn btn-ghost btn-sm">Open &#8599;</a>
+                </div>
+              </div>
+            </article>`;
+        }).join("");
+
+        const posts = state.data.copy_decks?.posts || [];
+        $("copyGrid").innerHTML = posts.map((p, idx) => `
+          <div class="card card-pad" style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <span class="tier-tag ${p.platform === "Instagram" ? "premium" : "standard"}" style="margin-bottom:4px;">${esc(p.platform)}</span>
+                <h3 style="font-size:15.5px;">${esc(p.title)}</h3>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-copy-post="${idx}">Copy Copy</button>
+            </div>
+            <textarea class="textarea mono" readonly style="min-height:220px;font-size:12px;background:var(--bg-surface);">${esc(p.body)}</textarea>
+          </div>`).join("");
+      }
+
+      async function loadKit(customUrl) {
+        const q = customUrl ? `?public_url=${encodeURIComponent(customUrl)}` : "";
+        const resp = await fetch(`/api/social-kit${q}`);
+        state.data = await resp.json();
+        state.publicUrl = state.data.copy_decks?.public_url || window.location.origin;
+        $("publicUrlInput").value = state.publicUrl;
+        render();
+      }
+
+      $("btnApplyUrl").addEventListener("click", () => {
+        const u = $("publicUrlInput").value.trim() || window.location.origin;
+        loadKit(u);
+        toast("Updated all Instagram & LinkedIn assets with " + u);
+      });
+
+      document.querySelectorAll("[data-pfilter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.pfilter;
+          document.querySelectorAll("[data-pfilter]").forEach((b) => {
+            b.classList.toggle("btn-obsidian", b === btn);
+          });
+          render();
+        });
+      });
+
+      $("assetGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-png-url]");
+        if (btn) {
+          exportSvgAsPng(btn.dataset.pngUrl, Number(btn.dataset.w), Number(btn.dataset.h), btn.dataset.fn);
+        }
+      });
+
+      $("copyGrid").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-copy-post]");
+        if (!btn || !state.data) return;
+        const post = state.data.copy_decks.posts[Number(btn.dataset.copyPost)];
+        if (post) {
+          navigator.clipboard?.writeText(post.body);
+          toast(`Copied: ${post.title}`);
+        }
+      });
+
+      $("btnDownloadFullZip").addEventListener("click", () => {
+        const u = encodeURIComponent(state.publicUrl || window.location.origin);
+        window.location.href = `/api/social-kit/download?public_url=${u}`;
+        toast("Downloading AIIN Social Media & Press Kit ZIP...");
+      });
+
+      loadKit();
+    })();
+  </script>
+</body>
+</html>

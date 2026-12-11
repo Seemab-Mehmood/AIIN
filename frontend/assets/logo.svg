@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 56" width="280" height="56" role="img" aria-label="AIIN — Local Intelligence by MOLAB PAKISTAN">
+  <title>AIIN — Local Intelligence by MOLAB PAKISTAN</title>
+  <!-- Sculpted Molab Pakistan Faceted Hexagonal Jewel Mark -->
+  <g transform="translate(4, 3)">
+    <polygon points="24,2 7,12 24,22" fill="#0A2463"/>
+    <polygon points="24,2 41,12 24,22" fill="#125B9A"/>
+    <polygon points="7,12 2,31 14,42 24,48 16,24" fill="#054A3D"/>
+    <polygon points="41,12 46,31 34,42 24,48 32,24" fill="#0D9473"/>
+    <polygon points="46,31 34,42 40,38" fill="#84C4A4"/>
+    <polygon points="7,12 24,18 41,12 24,48" fill="#FFFFFF"/>
+    <polygon points="14,17 24,24 34,17 24,37" fill="#0A2463"/>
+    <polygon points="24,24 34,17 24,37" fill="#125B9A"/>
+  </g>
+  <line x1="60" y1="10" x2="60" y2="46" stroke="#D7E3E8" stroke-width="1.2"/>
+  <g>
+    <text x="72" y="30" font-family="'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="800" letter-spacing="0.16em" fill="#0A2463">AIIN</text>
+    <text x="73" y="45" font-family="'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="8.2" font-weight="700" letter-spacing="0.2em" fill="#0D9473">LOCAL INTELLIGENCE · MOLAB</text>
+  </g>
+</svg>

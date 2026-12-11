@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIIN — Local LAN Onboarding Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg" />
+  <link rel="stylesheet" href="/css/aiin.css?v=4" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/onboard" style="display:flex;align-items:center;text-decoration:none;">
+          <img src="/assets/logo.svg" alt="AIIN — Local Intelligence" class="brand-logo" />
+        </a>
+        <span class="engine-pill">
+          <span class="status-dot"></span>
+          <span>Local LAN Staff Onboarding</span>
+        </span>
+      </div>
+      <div class="header-actions">
+        <a href="/" class="btn btn-sm">Home &amp; Pricing</a>
+        <a href="/portal" class="btn btn-sm">Knowledge Portal</a>
+        <a href="/app" class="btn btn-navy btn-sm">Workspace</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" style="max-width:1040px;">
+    <div style="margin-bottom:18px;">
+      <div class="section-kicker">Local Intranet Onboarding · Zero Cloud</div>
+      <h1 class="section-title" style="font-size:23px;">Ask AIIN About Company Policies &amp; Procedures</h1>
+      <p class="section-sub">
+        Every answer is strictly sourced from verified internal documents with explicit page citations.
+      </p>
+    </div>
+
+    <!-- Auto-Generated Role Starter Chips -->
+    <div class="starter-strip" style="margin-bottom:18px;">
+      <div class="field-label" style="margin-bottom:10px;">Quick Onboarding Questions</div>
+      <div class="chips-grid" id="onboardChips"></div>
+    </div>
+
+    <div class="chat-shell" style="height:560px;">
+      <div class="chat-topbar">
+        <strong style="color:var(--obsidian);font-size:13.5px;">AIIN Onboarding Assistant</strong>
+        <span class="mono" style="font-size:11.5px;color:var(--muted);" id="onboardEngine">100% Local Grounded</span>
+      </div>
+      <div class="chat-messages" id="onboardMessages">
+        <div class="chat-msg assistant">
+          <div class="chat-msg-role">AIIN Onboarding Bot</div>
+          <div>
+            Welcome aboard! Select any starter question above or type your own question below.
+            All guidance is pulled directly from official company handbooks and SOPs with page citations.
+          </div>
+        </div>
+      </div>
+      <form class="chat-composer" id="onboardForm">
+        <input type="text" class="input" id="onboardInput" placeholder="Ask about working hours, IT access, leave requests, expenses..." required autocomplete="off" />
+        <button type="submit" class="btn btn-primary" id="btnOnboardSend">Ask AIIN</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      function fmt(text) {
+        return esc(text)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\[Source:\s*([^,\]]+),\s*Page\s*(\d+)\]/g, '<span class="citation-tag">[Source: $1, Page $2]</span>')
+          .replace(/^- (.+)$/gm, '<div style="padding-left:14px;text-indent:-10px;margin:3px 0;">&bull; $1</div>')
+          .replace(/\n/g, "<br />");
+      }
+      function addMsg(role, text) {
+        const box = $("onboardMessages");
+        const div = document.createElement("div");
+        div.className = "chat-msg " + role;
+        div.innerHTML = `<div class="chat-msg-role">${role === "user" ? "Staff Member" : "AIIN Local Intelligence"}</div><div>${role === "user" ? esc(text) : fmt(text)}</div>`;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+      async function ask(q) {
+        const text = (q ?? $("onboardInput").value).trim();
+        if (!text) return;
+        $("onboardInput").value = "";
+        $("btnOnboardSend").disabled = true;
+        addMsg("user", text);
+        try {
+          const resp = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text, channel: "onboard" }),
+          });
+          const data = await resp.json();
+          addMsg("assistant", data.answer || "No response.");
+        } catch (err) {
+          addMsg("assistant", "Connection error: " + err.message);
+        } finally {
+          $("btnOnboardSend").disabled = false;
+          $("onboardInput").focus();
+        }
+      }
+      $("onboardForm").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
+      $("onboardChips").addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-q]");
+        if (chip) ask(chip.dataset.q);
+      });
+      fetch("/api/portal-data").then((r) => r.json()).then((d) => {
+        if (d.engine?.label) $("onboardEngine").textContent = d.engine.label;
+        const prompts = d.starter_prompts || [];
+        $("onboardChips").innerHTML = prompts.length
+          ? prompts.map((p) => `<button type="button" class="prompt-chip" data-q="${esc(p.prompt)}"><span class="prompt-chip-role">${esc(p.role_label)}</span><span class="prompt-chip-title">${esc(p.title)}</span><span class="prompt-chip-file">${esc(p.source_file)}</span></button>`).join("")
+          : '<div style="font-size:13px;color:var(--muted);">No documents indexed yet. Ask your administrator to feed office data in AIIN.</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

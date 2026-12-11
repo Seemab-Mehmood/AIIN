@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIIN — Embeddable Chat &amp; Media Widget</title>
+  <link rel="stylesheet" href="/css/aiin.css?v=4" />
+  <style>
+    html, body { height: 100%; overflow: hidden; background: #FFFFFF; }
+    .embed-wrap { display: flex; flex-direction: column; height: 100vh; }
+    .embed-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid #E5E7EB;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+    }
+    .embed-tabs {
+      display: flex;
+      border-bottom: 1px solid #E5E7EB;
+      background: #F9FAFB;
+    }
+    .embed-tab {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 700;
+      color: #4B5563;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .embed-tab.active { color: #0A2463; border-bottom-color: #0D9473; background: #FFFFFF; }
+    .embed-body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .embed-foot { padding: 10px; border-top: 1px solid #E5E7EB; display: flex; gap: 8px; background: #FFFFFF; }
+  </style>
+</head>
+<body>
+  <div class="embed-wrap">
+    <div class="embed-head">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <img src="/assets/logo-mark.svg" alt="AIIN" width="26" height="26" />
+        <div>
+          <div style="font-size:13px;font-weight:800;letter-spacing:0.1em;color:#0A2463;line-height:1.1;">AIIN</div>
+          <div style="font-size:9.5px;font-weight:700;letter-spacing:0.12em;color:#0D9473;">MOLAB PAKISTAN · LOCAL AI</div>
+        </div>
+      </div>
+      <a href="/portal" target="_blank" style="font-size:11.5px;font-weight:700;">Full Portal &#8599;</a>
+    </div>
+
+    <div class="embed-tabs">
+      <button class="embed-tab active" data-etab="chat">Ask Assistant</button>
+      <button class="embed-tab" data-etab="media">Guides &amp; Docs</button>
+    </div>
+
+    <div id="eTabChat" class="embed-body">
+      <div id="eQuickChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+      <div class="chat-msg assistant" style="max-width:95%;font-size:12.5px;">
+        <div class="chat-msg-role">AIIN Local Assistant</div>
+        <div>Ask anything about our approved company policies, onboarding, or SOPs. Every answer includes page citations.</div>
+      </div>
+    </div>
+
+    <div id="eTabMedia" class="embed-body hidden">
+      <div class="field-label" style="margin:0;">Visual Training Guides</div>
+      <div id="eGuidesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="field-label" style="margin-top:8px;">Approved Documents</div>
+      <div id="eDocsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <form class="embed-foot" id="eChatForm">
+      <input type="text" class="input" id="eChatInput" placeholder="Ask AIIN..." style="padding:7px 10px;font-size:12.5px;" required autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm" id="eBtnSend">Send</button>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      function fmt(text) {
+        return esc(text)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\[Source:\s*([^,\]]+),\s*Page\s*(\d+)\]/g, '<span class="citation-tag" style="font-size:10.5px;">[Source: $1, Page $2]</span>')
+          .replace(/\n/g, "<br />");
+      }
+
+      document.querySelectorAll("[data-etab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.dataset.etab;
+          document.querySelectorAll("[data-etab]").forEach((b) => b.classList.toggle("active", b === btn));
+          $("eTabChat").classList.toggle("hidden", t !== "chat");
+          $("eTabMedia").classList.toggle("hidden", t !== "media");
+          $("eChatForm").classList.toggle("hidden", t !== "chat");
+        });
+      });
+
+      function pushMsg(role, text) {
+        const div = document.createElement("div");
+        div.className = "chat-msg " + role;
+        div.style.maxWidth = "95%";
+        div.style.fontSize = "12.5px";
+        div.innerHTML = `<div class="chat-msg-role">${role === "user" ? "You" : "AIIN"}</div><div>${role === "user" ? esc(text) : fmt(text)}</div>`;
+        $("eTabChat").appendChild(div);
+        $("eTabChat").scrollTop = $("eTabChat").scrollHeight;
+      }
+
+      async function send(q) {
+        const text = (q ?? $("eChatInput").value).trim();
+        if (!text) return;
+        $("eChatInput").value = "";
+        $("eBtnSend").disabled = true;
+        pushMsg("user", text);
+        try {
+          const resp = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text, channel: "embed" }),
+          });
+          const data = await resp.json();
+          pushMsg("assistant", data.answer || "No response.");
+        } catch (err) {
+          pushMsg("assistant", "Error: " + err.message);
+        } finally {
+          $("eBtnSend").disabled = false;
+        }
+      }
+
+      $("eChatForm").addEventListener("submit", (e) => { e.preventDefault(); send(); });
+      $("eQuickChips").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-q]");
+        if (b) send(b.dataset.q);
+      });
+
+      fetch("/api/portal-data").then((r) => r.json()).then((d) => {
+        const prompts = (d.starter_prompts || []).slice(0, 3);
+        $("eQuickChips").innerHTML = prompts
+          .map((p) => `<button type="button" class="btn btn-sm" style="font-size:11px;padding:4px 8px;" data-q="${esc(p.prompt)}">${esc(p.title)}</button>`)
+          .join("");
+
+        const guides = d.visual_guides || [];
+        $("eGuidesList").innerHTML = guides.length
+          ? guides.map((g) => `<a href="/portal" target="_blank" class="queue-item" style="text-decoration:none;"><strong style="color:#111827;font-size:12px;">${esc(g.title)}</strong><span class="tier-tag premium">${g.slide_count} slides</span></a>`).join("")
+          : '<div style="font-size:12px;color:#6B7280;">No visual guides published yet.</div>';
+
+        const docs = d.documents || [];
+        $("eDocsList").innerHTML = docs.length
+          ? docs.map((doc) => `<a href="/api/documents/${doc.id}/download" class="queue-item" style="text-decoration:none;"><strong style="color:#111827;font-size:12px;">${esc(doc.filename)}</strong><span class="format-chip">${esc(doc.file_type)}</span></a>`).join("")
+          : '<div style="font-size:12px;color:#6B7280;">No approved documents yet.</div>';
+      });
+    })();
+  </script>
+</body>
+</html>

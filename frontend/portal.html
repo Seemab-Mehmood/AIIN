@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIIN — Corporate Knowledge &amp; Media Portal</title>
+  <meta property="og:title" content="AIIN — Corporate Knowledge & Media Portal" />
+  <meta property="og:image" content="/api/social-kit/asset/li_og_core.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mark.svg" />
+  <link rel="stylesheet" href="/css/aiin.css?v=4" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <a href="/portal" style="display:flex;align-items:center;text-decoration:none;">
+          <img src="/assets/logo.svg" alt="AIIN — Local Intelligence" class="brand-logo" />
+        </a>
+        <span class="engine-pill">
+          <span class="status-dot"></span>
+          <span id="portalEngineLabel">Intranet Knowledge Portal</span>
+        </span>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-ptab="assistant">AIIN Assistant</button>
+        <button class="nav-tab" data-ptab="guides">Visual Guides <span class="nav-badge" id="badgeGuides">0</span></button>
+        <button class="nav-tab" data-ptab="docs">Approved Documents <span class="nav-badge" id="badgeDocs">0</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/" class="btn btn-sm">Home &amp; Pricing</a>
+        <a href="/clinical" class="btn btn-primary btn-sm">AIIN Clinical</a>
+        <a href="/app" class="btn btn-navy btn-sm">Open Workspace</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" style="max-width:1240px;">
+    <div style="margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;">
+      <div>
+        <div class="section-kicker">Standalone Local Intranet &amp; Media Portal</div>
+        <h1 class="section-title">Company Knowledge, Visual Guides &amp; AIIN Assistant</h1>
+        <p class="section-sub">
+          Explore published step-by-step SOP visual guides, download approved corporate documents, and query our local cited intelligence assistant.
+        </p>
+      </div>
+    </div>
+
+    <!-- TAB 1: ASSISTANT -->
+    <section id="ptabAssistant">
+      <div class="starter-strip" style="margin-bottom:16px;">
+        <div class="field-label" style="margin-bottom:10px;">Popular Staff Questions</div>
+        <div class="chips-grid" id="portalChips"></div>
+      </div>
+
+      <div class="chat-shell" style="height:520px;">
+        <div class="chat-topbar">
+          <strong style="color:var(--obsidian);font-size:13.5px;">AIIN Verified Portal Chat</strong>
+          <span style="font-size:12px;color:var(--muted);">Strict inline citations: <span class="mono">[Source: filename, Page X]</span></span>
+        </div>
+        <div class="chat-messages" id="portalMessages">
+          <div class="chat-msg assistant">
+            <div class="chat-msg-role">AIIN Knowledge Portal</div>
+            <div>Hello! Ask any question about approved company policies, HR onboarding, IT procedures, or travel expenses.</div>
+          </div>
+        </div>
+        <form class="chat-composer" id="portalChatForm">
+          <input type="text" class="input" id="portalChatInput" placeholder="Ask a policy or operational question..." required autocomplete="off" />
+          <button type="submit" class="btn btn-primary" id="btnPortalSend">Ask AIIN</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 2: VISUAL GUIDES -->
+    <section id="ptabGuides" class="hidden">
+      <div id="portalGuidesEmpty" class="card-alabaster card-pad" style="text-align:center;padding:42px;">
+        <strong style="color:var(--obsidian);">No Visual Guides published yet.</strong>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px;">
+          Create and publish a Visual SOP Deck inside AIIN's Visual &amp; Video Bot Studio (Module 04) to feature it here.
+        </p>
+      </div>
+      <div id="portalGuidesShell" class="hidden">
+        <div id="portalGuideSelector" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;"></div>
+        <div class="slide-stage">
+          <div class="slide-canvas">
+            <div>
+              <div class="slide-badge" id="pSlideBadge">STEP 01</div>
+              <h2 class="slide-title" id="pSlideTitle"></h2>
+              <ul class="slide-bullets" id="pSlideBullets"></ul>
+            </div>
+            <div class="slide-callout" id="pSlideCallout"></div>
+          </div>
+          <div class="slide-nav">
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm" id="pBtnPrev">&larr; Prev</button>
+              <button class="btn btn-sm" id="pBtnNext">Next &rarr;</button>
+              <button class="btn btn-primary btn-sm" id="pBtnSpeak">&#9654; Read Slide Voiceover</button>
+            </div>
+            <span class="mono tabular" style="font-size:12px;" id="pSlideCounter">1 / 1</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: APPROVED DOCUMENTS -->
+    <section id="ptabDocs" class="hidden">
+      <div class="card" style="overflow-x:auto;">
+        <table class="swiss-table">
+          <thead>
+            <tr>
+              <th>Approved Document</th>
+              <th>Format</th>
+              <th>Version</th>
+              <th>Pages</th>
+              <th>Summary</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody id="portalDocsTbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      const state = { guides: [], activeGuide: null, slideIdx: 0 };
+
+      function fmt(text) {
+        return esc(text)
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\[Source:\s*([^,\]]+),\s*Page\s*(\d+)\]/g, '<span class="citation-tag">[Source: $1, Page $2]</span>')
+          .replace(/^- (.+)$/gm, '<div style="padding-left:14px;text-indent:-10px;margin:3px 0;">&bull; $1</div>')
+          .replace(/\n/g, "<br />");
+      }
+
+      document.querySelectorAll("[data-ptab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.ptab;
+          document.querySelectorAll("[data-ptab]").forEach((b) => b.classList.toggle("active", b === btn));
+          $("ptabAssistant").classList.toggle("hidden", tab !== "assistant");
+          $("ptabGuides").classList.toggle("hidden", tab !== "guides");
+          $("ptabDocs").classList.toggle("hidden", tab !== "docs");
+        });
+      });
+
+      function addMsg(role, text) {
+        const box = $("portalMessages");
+        const div = document.createElement("div");
+        div.className = "chat-msg " + role;
+        div.innerHTML = `<div class="chat-msg-role">${role === "user" ? "Visitor / Staff" : "AIIN Portal Assistant"}</div><div>${role === "user" ? esc(text) : fmt(text)}</div>`;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function ask(q) {
+        const text = (q ?? $("portalChatInput").value).trim();
+        if (!text) return;
+        $("portalChatInput").value = "";
+        $("btnPortalSend").disabled = true;
+        addMsg("user", text);
+        try {
+          const resp = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: text, channel: "portal" }),
+          });
+          const data = await resp.json();
+          addMsg("assistant", data.answer || "No response.");
+        } catch (err) {
+          addMsg("assistant", "Error: " + err.message);
+        } finally {
+          $("btnPortalSend").disabled = false;
+        }
+      }
+
+      function renderSlide() {
+        const g = state.activeGuide;
+        if (!g || !g.slides?.length) return;
+        const idx = Math.max(0, Math.min(state.slideIdx, g.slides.length - 1));
+        state.slideIdx = idx;
+        const s = g.slides[idx];
+        $("pSlideBadge").textContent = s.badge || `STEP ${idx + 1}`;
+        $("pSlideTitle").textContent = s.title || "";
+        $("pSlideBullets").innerHTML = (s.bullets || []).map((b) => `<li>${fmt(b)}</li>`).join("");
+        $("pSlideCallout").textContent = s.callout || "";
+        $("pSlideCounter").textContent = `Slide ${idx + 1} / ${g.slides.length}`;
+      }
+
+      function selectGuide(id) {
+        state.activeGuide = state.guides.find((x) => x.id === id) || state.guides[0];
+        state.slideIdx = 0;
+        $("portalGuideSelector").innerHTML = state.guides
+          .map((g) => `<button type="button" class="btn btn-sm ${g.id === state.activeGuide.id ? "btn-obsidian" : ""}" data-gid="${g.id}">${esc(g.title)} (${g.slide_count} slides)</button>`)
+          .join("");
+        renderSlide();
+      }
+
+      $("portalChatForm").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
+      $("portalChips").addEventListener("click", (e) => {
+        const c = e.target.closest("[data-q]");
+        if (c) ask(c.dataset.q);
+      });
+      $("portalGuideSelector").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-gid]");
+        if (b) selectGuide(Number(b.dataset.gid));
+      });
+      $("pBtnPrev").addEventListener("click", () => { if (state.slideIdx > 0) { state.slideIdx--; renderSlide(); } });
+      $("pBtnNext").addEventListener("click", () => { if (state.activeGuide && state.slideIdx < state.activeGuide.slides.length - 1) { state.slideIdx++; renderSlide(); } });
+      $("pBtnSpeak").addEventListener("click", () => {
+        const s = state.activeGuide?.slides?.[state.slideIdx];
+        if (!s?.voiceover || !("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(s.voiceover));
+      });
+
+      fetch("/api/portal-data").then((r) => r.json()).then((d) => {
+        if (d.engine?.label) $("portalEngineLabel").textContent = "Local Portal · " + d.engine.label;
+        const docs = d.documents || [];
+        const guides = d.visual_guides || [];
+        const prompts = d.starter_prompts || [];
+
+        $("badgeDocs").textContent = docs.length;
+        $("badgeGuides").textContent = guides.length;
+
+        $("portalChips").innerHTML = prompts.length
+          ? prompts.map((p) => `<button type="button" class="prompt-chip" data-q="${esc(p.prompt)}"><span class="prompt-chip-role">${esc(p.role_label)}</span><span class="prompt-chip-title">${esc(p.title)}</span><span class="prompt-chip-file">${esc(p.source_file)}</span></button>`).join("")
+          : '<div style="font-size:13px;color:var(--muted);">Waiting for documents to be indexed by your administrator.</div>';
+
+        $("portalDocsTbody").innerHTML = docs.length
+          ? docs.map((doc) => `<tr><td><strong>${esc(doc.filename)}</strong></td><td><span class="format-chip">${esc(doc.file_type)}</span></td><td class="mono">v${doc.version}</td><td>${doc.page_count}</td><td style="color:var(--slate);font-size:12.5px;">${esc(doc.summary_preview)}</td><td><a href="/api/documents/${doc.id}/download" class="btn btn-primary btn-sm">Download</a></td></tr>`).join("")
+          : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px;">No approved documents published yet.</td></tr>';
+
+        state.guides = guides;
+        if (guides.length) {
+          $("portalGuidesEmpty").classList.add("hidden");
+          $("portalGuidesShell").classList.remove("hidden");
+          selectGuide(guides[0].id);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: aiin-platform
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    envVars:
+      - key: AIIN_PORT
+        value: "8080"
+      - key: AIIN_MEDGEMMA_MODEL
+        value: "google/medgemma-4b-it"
+      - key: AIIN_MEDGEMMA_API_URL
+        sync: false
+    disk:
+      name: aiin-persistent-vault
+      mountPath: /app/data
+      sizeGB: 10

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="AIIN Mark">
+  <title>AIIN Molab Jewel Mark</title>
+  <polygon points="24,2 7,12 24,22" fill="#0A2463"/>
+  <polygon points="24,2 41,12 24,22" fill="#125B9A"/>
+  <polygon points="7,12 2,31 14,42 24,48 16,24" fill="#054A3D"/>
+  <polygon points="41,12 46,31 34,42 24,48 32,24" fill="#0D9473"/>
+  <polygon points="46,31 34,42 40,38" fill="#84C4A4"/>
+  <polygon points="7,12 24,18 41,12 24,48" fill="#FFFFFF"/>
+  <polygon points="14,17 24,24 34,17 24,37" fill="#0A2463"/>
+  <polygon points="24,24 34,17 24,37" fill="#125B9A"/>
+</svg>
