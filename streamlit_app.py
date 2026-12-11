@@ -442,8 +442,8 @@ with tab_home:
             unsafe_allow_html=True,
         )
 
-    st.markdown("### 🎬 Watch: What Does AIIN (\"AI Into Your Home\") Mean & How It Works")
-    st.caption("No prior experience required — press play for a simple walkthrough for anyone around the world.")
+    st.markdown("### 🎬 Watch: Why AIIN (\"AI IN — Not Data Out\") & How to Unlock in 60 Seconds")
+    st.caption("Music-only visual story (no voiceover): from cloud privacy bans & data breach risks to private local answers, installation, and instant license activation.")
     video_file = FRONTEND_DIR / "assets" / "aiin-explainer.mp4"
     if video_file.is_file():
         st.video(str(video_file))
