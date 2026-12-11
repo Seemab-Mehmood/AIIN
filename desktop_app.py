@@ -65,51 +65,73 @@ def main() -> None:
     # Persist user documents & databases cleanly in %LOCALAPPDATA%\AIIN\data
     data_dir = _user_data_dir()
     data_dir.mkdir(parents=True, exist_ok=True)
+    log_dir = data_dir.parent / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+
+    # Critical for PyInstaller --windowed on Windows where sys.stdout / sys.stderr are None
+    # (prevents uvicorn DefaultFormatter AttributeError: 'NoneType' object has no attribute 'isatty')
+    log_file_path = log_dir / "desktop.log"
+    if sys.stdout is None or sys.stderr is None:
+        log_fp = open(log_file_path, "a", encoding="utf-8", buffering=1)
+        if sys.stdout is None:
+            sys.stdout = log_fp
+        if sys.stderr is None:
+            sys.stderr = log_fp
+
     os.environ.setdefault("AIIN_DATA_DIR", str(data_dir))
     os.environ.setdefault("AIIN_HOST", "127.0.0.1")
 
     port = _find_free_port(8080)
     os.environ["AIIN_PORT"] = str(port)
 
-    import uvicorn
-    from backend.main import app
-
-    server_cfg = uvicorn.Config(
-        app,
-        host="127.0.0.1",
-        port=port,
-        log_level="warning",
-    )
-    server = uvicorn.Server(server_cfg)
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-
-    _wait_until_ready(port)
-    target_url = f"http://127.0.0.1:{port}/app"
+    import traceback
 
     try:
-        import webview
+        import uvicorn
+        from backend.main import app
 
-        webview.create_window(
-            title="AIIN (AI IN) — Local Intelligence · MOLAB PAKISTAN",
-            url=target_url,
-            width=1360,
-            height=860,
-            min_size=(960, 640),
-            background_color="#F6F9FB",
-            text_select=True,
+        server_cfg = uvicorn.Config(
+            app,
+            host="127.0.0.1",
+            port=port,
+            log_level="warning",
+            log_config=None,
         )
-        webview.start()
-    except Exception:
-        # Graceful fallback: open in native Chromium/Edge app mode if WebView2 is unavailable
-        webbrowser.open(target_url)
+        server = uvicorn.Server(server_cfg)
+        thread = threading.Thread(target=server.run, daemon=True)
+        thread.start()
+
+        _wait_until_ready(port, timeout=45.0)
+        target_url = f"http://127.0.0.1:{port}/app"
+
         try:
-            while thread.is_alive():
-                time.sleep(1.0)
-        except KeyboardInterrupt:
-            pass
-    finally:
-        server.should_exit = True
+            import webview
+
+            webview.create_window(
+                title="AIIN (AI IN) — Local Intelligence · MOLAB PAKISTAN",
+                url=target_url,
+                width=1360,
+                height=860,
+                min_size=(960, 640),
+                background_color="#F6F9FB",
+                text_select=True,
+            )
+            webview.start()
+        except Exception as webview_err:
+            print(f"[AIIN] PyWebView fallback to browser: {webview_err}", flush=True)
+            webbrowser.open(target_url)
+            try:
+                while thread.is_alive():
+                    time.sleep(1.0)
+            except KeyboardInterrupt:
+                pass
+        finally:
+            server.should_exit = True
+    except Exception:
+        with open(log_file_path, "a", encoding="utf-8") as fp:
+            fp.write("\n--- AIIN Desktop Startup Error ---\n")
+            traceback.print_exc(file=fp)
+        raise
 
 
 if __name__ == "__main__":
