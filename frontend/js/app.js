@@ -1278,6 +1278,35 @@
       }
     });
 
+    if ($("btnActivatePolarKey")) {
+      $("btnActivatePolarKey").addEventListener("click", async () => {
+        const keyVal = ($("inputPolarLicenseKey").value || "").trim();
+        if (!keyVal) {
+          $("polarKeyFeedback").innerHTML = `<span style="color:var(--crimson);">Paste your AIIN-STD or AIIN-PRO license key first.</span>`;
+          return;
+        }
+        $("btnActivatePolarKey").disabled = true;
+        $("btnActivatePolarKey").textContent = "Verifying...";
+        $("polarKeyFeedback").innerHTML = `<span style="color:var(--slate);">Verifying license key with Polar.sh...</span>`;
+        try {
+          const res = await api("/api/license/activate-polar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key: keyVal }),
+          });
+          $("polarKeyFeedback").innerHTML = `<span style="color:#065F46;font-weight:700;">Activated ${esc(res.tier)} tier (${esc(res.display_key)}) and saved offline key locally!</span>`;
+          $("inputPolarLicenseKey").value = "";
+          await refreshStatus();
+          toast(`Activated ${res.tier} plan via Polar.sh!`);
+        } catch (err) {
+          $("polarKeyFeedback").innerHTML = `<span style="color:var(--crimson);font-weight:600;">${esc(err.message)}</span>`;
+        } finally {
+          $("btnActivatePolarKey").disabled = false;
+          $("btnActivatePolarKey").textContent = "Activate Key";
+        }
+      });
+    }
+
     $("btnUploadLicenseKey").addEventListener("click", async () => {
       const file = $("inputLicenseKey").files?.[0];
       if (!file) {

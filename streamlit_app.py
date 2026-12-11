@@ -26,7 +26,11 @@ from backend.config import (
     ensure_directories,
 )
 from backend.database import AIINDatabase
-from backend.license import LicenseManager
+from backend.license import (
+    POLAR_CHECKOUT_PREMIUM_URL,
+    POLAR_CHECKOUT_STANDARD_URL,
+    LicenseManager,
+)
 from backend.llm_engine import LocalInferenceEngine
 from backend.parsers import parse_document_bytes
 from backend.rag_engine import OfflineRAGEngine
@@ -261,7 +265,26 @@ with st.sidebar:
     st.markdown(f"**Current Plan:** `{eff_tier}`" + (" *(Demo Active)*" if lic_status["demo_unlock_all"] else ""))
 
     with st.expander("🔑 Upgrade / Activate License Key", expanded=False):
-        st.caption("Already paid for Standard or Premium? Upload the `license.key` file sent to your email.")
+        st.caption("Purchased on Polar.sh? Paste your `AIIN-STD-...` or `AIIN-PRO-...` license key:")
+        polar_key_in = st.text_input(
+            "Polar License Key",
+            placeholder="AIIN-STD-... or AIIN-PRO-...",
+            key="sidebar_polar_key",
+            label_visibility="collapsed",
+        )
+        if st.button("Activate License Key", type="primary", use_container_width=True, key="btn_activate_polar"):
+            if not polar_key_in.strip():
+                st.warning("Paste your Polar license key first.")
+            else:
+                res = license_mgr.activate_polar_key(polar_key_in.strip(), label="AIIN Streamlit")
+                if res["accepted"]:
+                    st.success(f"Activated **{res['tier']}** plan via Polar.sh!")
+                    st.rerun()
+                else:
+                    st.error(res["error"])
+
+        st.markdown("---")
+        st.caption("Or upload an offline signed `license.key` file (Raast / Bank Transfer / Air-Gapped):")
         uploaded_key = st.file_uploader("Upload license.key", type=["key", "json", "txt"], key="sidebar_key_up")
         if uploaded_key is not None:
             res = license_mgr.install_key_bytes(uploaded_key.getvalue())
@@ -627,8 +650,9 @@ with tab_clinical:
 # TAB 4 — PLANS, FEE PAYMENT, HOW UPGRADE WORKS & NATIVE DESKTOP INSTALLER
 # ===========================================================================
 with tab_pricing:
-    st.markdown("### 💳 Simple Plans & How Buying a License Works")
-    annual = st.toggle("Annual Billing (Save 17%)", value=False)
+    st.markdown("### 💳 Simple Plans & Instant License Key Activation")
+    checkout_std = get_secret("AIIN_CHECKOUT_STANDARD_URL", POLAR_CHECKOUT_STANDARD_URL)
+    checkout_prem = get_secret("AIIN_CHECKOUT_PREMIUM_URL", POLAR_CHECKOUT_PREMIUM_URL)
 
     p1, p2, p3 = st.columns(3)
     with p1:
@@ -638,100 +662,84 @@ with tab_pricing:
             <div class="price-big">$0</div>
             <p style="font-size:13px;color:#475569;">Use privately on your own computer forever.</p>
             <ul style="font-size:13px;color:#475569;padding-left:18px;">
-              <li>Native Desktop App (Windows / Mac / Linux)</li>
+              <li>Native Desktop App (click-to-install .exe)</li>
               <li>Upload &amp; Delete your own custom files</li>
               <li>Cited Q&amp;A Chat with exact page numbers</li>
               <li>Portable .brain backup &amp; transfer</li>
             </ul></div>""",
             unsafe_allow_html=True,
         )
+        st.link_button("⬇️ Download Free Desktop App", installer_url, use_container_width=True)
     with p2:
-        std_price = "$290 / yr" if annual else "$29 / mo"
         st.markdown(
-            f"""<div class="molab-card">
-            <strong style="color:#0A2463;">STANDARD OFFICE</strong>
-            <div class="price-big">{std_price}</div>
-            <p style="font-size:13px;color:#475569;">For offices drafting official documents &amp; tracking updates.</p>
+            """<div class="molab-card">
+            <strong style="color:#0A2463;">AIIN STANDARD</strong>
+            <div class="price-big">$7 <span style="font-size:1rem;font-weight:600;color:#64748B;">/ mo</span></div>
+            <p style="font-size:13px;color:#475569;">For homes &amp; offices drafting official documents &amp; tracking updates.</p>
             <ul style="font-size:13px;color:#475569;padding-left:18px;">
               <li>Everything in Free Forever</li>
               <li>Writing Studio (Letters, Memos, Policies, SOPs)</li>
               <li>Automatic History &amp; Policy Update Diffs</li>
-              <li>Signed offline <code>license.key</code> delivered by email</li>
+              <li>Instant <code>AIIN-STD</code> license key via Polar.sh</li>
             </ul></div>""",
             unsafe_allow_html=True,
         )
+        st.link_button("💳 Subscribe to Standard ($7/mo)", checkout_std, use_container_width=True)
     with p3:
-        prem_price = "$790 / yr" if annual else "$79 / mo"
         st.markdown(
-            f"""<div class="molab-card-emerald">
-            <strong style="color:#0D9473;">PREMIUM + AIIN CLINICAL PRO</strong>
-            <div class="price-big">{prem_price}</div>
-            <p style="font-size:13px;color:#475569;">Complete office suite + MOLAB PAKISTAN Clinical MedGemma.</p>
+            """<div class="molab-card-emerald">
+            <strong style="color:#0D9473;">AIIN PREMIUM + CLINICAL</strong>
+            <div class="price-big">$15 <span style="font-size:1rem;font-weight:600;color:#64748B;">/ mo</span></div>
+            <p style="font-size:13px;color:#475569;">Complete office studio + MOLAB PAKISTAN Clinical MedGemma.</p>
             <ul style="font-size:13px;color:#475569;padding-left:18px;">
-              <li>Everything in Standard Office</li>
+              <li>Everything in AIIN Standard</li>
               <li>Visual Training Slides &amp; Voiceover Bot Studio</li>
               <li>Full AIIN Clinical Pro (MedGemma 4B / 27B)</li>
-              <li>Multi-workstation signed license key options</li>
+              <li>Instant <code>AIIN-PRO</code> multi-device license key</li>
             </ul></div>""",
             unsafe_allow_html=True,
         )
+        st.link_button("💳 Subscribe to Premium + Clinical ($15/mo)", checkout_prem, use_container_width=True, type="primary")
 
     st.divider()
     pay_col, how_col = st.columns([1.15, 1])
     with pay_col:
-        st.markdown("#### Pay Subscription Fee & Request Your `license.key`")
-        checkout_std = get_secret("AIIN_CHECKOUT_STANDARD_URL", "")
-        checkout_prem = get_secret("AIIN_CHECKOUT_PREMIUM_URL", "")
-        if checkout_std or checkout_prem:
-            b1, b2 = st.columns(2)
-            if checkout_std:
-                b1.link_button("💳 Pay Standard Online", checkout_std, use_container_width=True)
-            if checkout_prem:
-                b2.link_button("💳 Pay Premium Online", checkout_prem, use_container_width=True, type="primary")
+        st.markdown("#### Instant Card Checkout (Global) or Local Pakistan Transfer")
+        b1, b2 = st.columns(2)
+        b1.link_button("💳 Buy Standard — $7/mo (Polar.sh)", checkout_std, use_container_width=True)
+        b2.link_button("💳 Buy Premium + Clinical — $15/mo", checkout_prem, use_container_width=True, type="primary")
 
+        st.caption("Paying locally in Pakistan via Raast, JazzCash, EasyPaisa, or Bank Transfer (IBAN)? Generate a payment reference below to receive an offline `license.key` file:")
         with st.form("st_sub_form"):
-            f_tier = st.selectbox("Select Plan", ["STANDARD", "PREMIUM"])
+            f_tier = st.selectbox("Select Plan", ["STANDARD ($7/mo)", "PREMIUM ($15/mo)"])
             f_org = st.text_input("Your Name, Office, or Clinic")
             f_email = st.text_input("Email Address (for license.key delivery)")
-            f_method = st.selectbox("Payment Method", ["International Card (Lemon Squeezy / Stripe)", "Bank Transfer / IBAN (Pakistan & SWIFT)", "Raast / JazzCash / EasyPaisa (Pakistan)"])
-            submitted = st.form_submit_button("Generate Payment Reference", type="primary")
+            f_method = st.selectbox("Local Payment Method", ["Raast / JazzCash / EasyPaisa (Pakistan)", "Bank Transfer / IBAN (Pakistan & SWIFT)", "International Card (Polar.sh)"])
+            submitted = st.form_submit_button("Generate Payment Reference")
             if submitted:
                 if not f_org.strip() or not f_email.strip():
                     st.error("Please enter your name/organization and email.")
                 else:
-                    amt = (290 if annual else 29) if f_tier == "STANDARD" else (790 if annual else 79)
-                    ref = f"AIIN-SUB-{f_tier[:4]}-{secrets.token_hex(3).upper()}"
+                    clean_tier = "PREMIUM" if "PREMIUM" in f_tier else "STANDARD"
+                    amt = 15 if clean_tier == "PREMIUM" else 7
+                    ref = f"AIIN-SUB-{clean_tier[:4]}-{secrets.token_hex(3).upper()}"
                     db.create_subscription_order(
-                        order_ref=ref, tier=f_tier, billing_cycle="annual" if annual else "monthly",
+                        order_ref=ref, tier=clean_tier, billing_cycle="monthly",
                         amount_usd=amt, organization=f_org.strip(), email=f_email.strip(),
                         payment_method=f_method,
                     )
-                    st.success(f"Order Reference **{ref}** registered for **{f_tier}** (${amt} USD). Quote `{ref}` when completing payment to receive your signed `license.key` via email!")
+                    st.success(f"Order Reference **{ref}** registered for **{clean_tier}** (${amt}/mo USD). Quote `{ref}` when completing transfer to receive your signed offline `license.key` via email!")
 
     with how_col:
-        st.markdown("#### How Upgrading Your Local App Works")
+        st.markdown("#### How Upgrading Your Desktop App Works")
         st.markdown(
             """
-            1. **Choose a Plan & Pay** — Pay once via Card, Bank Transfer, or Raast/JazzCash.
-            2. **Receive Your `license.key`** — Our automated system emails your personal signed `license.key` file.
-            3. **Drop It Into Your App** — Open AIIN on your computer → click **License / Upgrade** → upload `license.key`.
-            4. **Instant Offline Unlock** — Standard or Premium features turn on immediately, even with zero internet, and none of your files are touched.
+            1. **Click Subscribe & Pay** — Complete checkout in seconds via **Polar.sh** (Visa, Mastercard, Apple Pay).
+            2. **Get Your License Key Instantly** — Polar displays and emails your personal key (`AIIN-STD-...` or `AIIN-PRO-...`) right away.
+            3. **Paste It Into Your AIIN App** — Open AIIN on your computer → click **License / Upgrade** → paste your key and click **Activate**.
+            4. **Keep Working Privately Offline** — AIIN verifies your key once and saves a signed local offline license on your PC. None of your files ever leave your computer.
             """
         )
         st.markdown("#### Download Native Desktop App (No ZIP Headaches)")
-        st.caption("Just like installing Antigravity or VS Code: download the installer, double-click Next → Finish, and click the AIIN icon on your desktop to open AIIN in its own native window.")
-        if installer_url:
-            st.link_button("⬇️ Download AIIN Desktop Installer", installer_url, type="primary", use_container_width=True)
-        else:
-            local_exe = Path(__file__).resolve().parent / "dist" / "AIIN-Setup.exe"
-            if local_exe.is_file():
-                st.download_button(
-                    "⬇️ Download AIIN-Setup.exe (Windows App)",
-                    data=local_exe.read_bytes(),
-                    file_name="AIIN-Setup.exe",
-                    mime="application/octet-stream",
-                    type="primary",
-                    use_container_width=True,
-                )
-            else:
-                st.info("Configure `AIIN_INSTALLER_URL` in Streamlit Secrets pointing to your GitHub Release `AIIN-Setup.exe` / `AIIN.dmg` download link.")
+        st.caption("Just like installing Antigravity or Chrome: download `AIIN-Setup.exe`, double-click Next → Install → Finish, and click the AIIN icon on your desktop.")
+        st.link_button("⬇️ Download AIIN-Setup.exe (Windows App)", installer_url, type="primary", use_container_width=True)

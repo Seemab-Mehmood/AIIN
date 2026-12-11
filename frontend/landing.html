@@ -443,17 +443,21 @@
             <div class="section-kicker" style="margin-bottom:4px;">No Account Confusion · Works Offline</div>
             <h3 style="font-size:20px;margin-bottom:10px;">How to Pay &amp; Update Your Plan Inside Your Local App</h3>
             <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;color:var(--slate);">
-              <li>Click <strong>Pay Fee &amp; Activate</strong> on your chosen plan and complete payment (Card, International Bank Transfer, or Pakistan Raast / JazzCash / EasyPaisa).</li>
-              <li>We send your personal <strong>license key file</strong> (<code>license.key</code>) directly to your email.</li>
-              <li>Open AIIN on your computer, click the <strong>License</strong> button at the top right, and upload your <code>license.key</code> file.</li>
-              <li>Your new features turn on right away — and all of your saved files stay completely untouched.</li>
+              <li>Click <strong>Subscribe</strong> on Standard (<strong>$7/mo</strong>) or Premium + Clinical (<strong>$15/mo</strong>) and complete secure card payment on <strong>Polar.sh</strong> (or use Pakistan Raast / JazzCash / IBAN).</li>
+              <li>Receive your personal license key (<code>AIIN-STD-...</code> or <code>AIIN-PRO-...</code>) immediately on checkout and by email.</li>
+              <li>Open the AIIN desktop app on your computer, click the <strong>License</strong> button at the top right, and paste your license key.</li>
+              <li>Your new features turn on right away and stay cached offline on your computer — all of your saved files stay completely untouched.</li>
             </ol>
           </div>
           <div class="card card-pad" style="padding:20px;text-align:center;">
-            <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:var(--emerald);margin-bottom:6px;">GLOBAL &amp; PAKISTAN PAYMENTS</div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:0.12em;color:var(--emerald);margin-bottom:6px;">GLOBAL CARDS &amp; PAKISTAN TRANSFERS</div>
             <div style="font-weight:800;color:var(--navy);font-size:15.5px;margin-bottom:8px;">Ready to Upgrade Your Plan?</div>
-            <div style="font-size:12.5px;color:var(--slate);margin-bottom:16px;">Visa / Mastercard · Bank Transfer / IBAN · Raast / JazzCash / EasyPaisa</div>
-            <button type="button" class="btn btn-primary" id="btnOpenCheckoutDirect" style="width:100%;">Pay Fee &amp; Request License Key</button>
+            <div style="font-size:12.5px;color:var(--slate);margin-bottom:14px;">Visa / Mastercard / Apple Pay via Polar.sh · Local Raast / IBAN</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <a href="https://buy.polar.sh/polar_cl_IhTGKeIv7euB6R2V3f3mZotTUEwnztqij4vyP4Mq7jW" target="_blank" class="btn btn-navy" style="width:100%;">Subscribe Standard — $7/mo &#8599;</a>
+              <a href="https://buy.polar.sh/polar_cl_wUt0r9oHz6LjKLQDNPKmFnZlDrYgRBseuXtJc291sX9" target="_blank" class="btn btn-primary" style="width:100%;">Subscribe Premium + Clinical — $15/mo &#8599;</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnOpenCheckoutDirect" style="width:100%;">Pay Locally in Pakistan (Raast / Bank IBAN)</button>
+            </div>
           </div>
         </div>
       </div>
@@ -527,8 +531,8 @@
             <div>
               <label class="field-label" for="coTier">Choose Plan</label>
               <select class="select" id="coTier">
-                <option value="STANDARD">Standard ($29/mo · $290/yr)</option>
-                <option value="PREMIUM">Premium + AIIN Clinical Pro ($79/mo · $790/yr)</option>
+                <option value="STANDARD">AIIN Standard ($7/mo · $70/yr)</option>
+                <option value="PREMIUM">AIIN Premium + Clinical ($15/mo · $150/yr)</option>
               </select>
             </div>
             <div>
@@ -683,8 +687,11 @@ Then open AIIN Clinical -> "MedGemma Runtime" and connect your local address.`,
           const feats = friendlyFeatures[t.id] || t.features;
           const ctaHtml =
             t.id === "FREE"
-              ? `<a href="/api/download-local-kit" class="btn btn-navy" style="width:100%;">Download Free</a>`
-              : `<button type="button" class="btn ${isFeat ? "btn-primary" : "btn-navy"}" style="width:100%;" data-buy-tier="${t.id}">Pay Fee &amp; Choose ${t.id}</button>`;
+              ? `<a href="https://github.com/Seemab-Mehmood/AIIN/releases/download/v2.1.0/AIIN-Setup.exe" class="btn btn-navy" style="width:100%;">Download Free App (.exe)</a>`
+              : `<div style="display:flex;flex-direction:column;gap:8px;">
+                   <a href="${esc(t.checkout_url || "#")}" target="_blank" class="btn ${isFeat ? "btn-primary" : "btn-navy"}" style="width:100%;">Subscribe on Polar.sh ($${t.monthly_usd}/mo) &#8599;</a>
+                   <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" data-buy-tier="${t.id}">Or Pay Locally (Raast / Bank IBAN)</button>
+                 </div>`;
           return `
             <article class="price-card ${isFeat ? "featured" : ""}">
               <div>

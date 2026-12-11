@@ -1,10 +1,14 @@
-"""Automated Payment -> Signed Ed25519 license.key -> Email Delivery Engine.
+"""Automated Payment Webhook -> Signed Ed25519 license.key -> Email Delivery Engine.
 
-Connects to Lemon Squeezy (recommended for Pakistan + 180 countries as Merchant of Record)
-or Stripe webhooks. The moment a customer completes payment:
-1. Verifies the cryptographic webhook signature (HMAC-SHA256)
-2. Generates a unique cryptographically signed Ed25519 `license.key` file
-3. Automatically emails the `license.key` attachment to the buyer via Resend or SMTP
+Supports:
+1. Polar.sh (Recommended Merchant of Record for Pakistan + global cards — Standard Webhooks HMAC-SHA256)
+2. Paddle Billing (Alternative Merchant of Record — Paddle-Signature HMAC-SHA256)
+3. Stripe (Optional direct Stripe webhook)
+
+Note: For most deployments using Polar.sh's built-in "License Keys" benefit (`AIIN-STD` / `AIIN-PRO`),
+you do NOT need to run this webhook server at all — Polar automatically delivers keys and AIIN validates
+them directly via Polar's public Customer Portal API. This module is provided if you also want automated
+email delivery of air-gapped offline Ed25519 `license.key` files.
 """
 
 from __future__ import annotations
@@ -23,12 +27,49 @@ import httpx
 from backend.license import generate_signed_license_key
 
 
-def verify_lemonsqueezy_signature(raw_body: bytes, signature_header: str) -> bool:
-    secret = os.getenv("LEMONSQUEEZY_WEBHOOK_SECRET", "").strip()
-    if not secret:
+def verify_polar_signature(
+    raw_body: bytes,
+    webhook_id: str,
+    webhook_timestamp: str,
+    webhook_signature: str,
+) -> bool:
+    """Verify Polar.sh Standard Webhooks signature (webhook-id, webhook-timestamp, webhook-signature)."""
+    secret = os.getenv("POLAR_WEBHOOK_SECRET", "").strip()
+    if not secret or not webhook_id or not webhook_timestamp or not webhook_signature:
         return False
-    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
-    return hmac.compare_digest(expected, (signature_header or "").strip())
+
+    # Standard Webhooks secrets may start with `whsec_` (base64 encoded) or be raw UTF-8
+    if secret.startswith("whsec_"):
+        key_bytes = base64.b64decode(secret[len("whsec_") :])
+    else:
+        key_bytes = secret.encode("utf-8")
+
+    signed_content = f"{webhook_id}.{webhook_timestamp}.".encode("utf-8") + raw_body
+    expected_b64 = base64.b64encode(
+        hmac.new(key_bytes, signed_content, hashlib.sha256).digest()
+    ).decode("ascii")
+
+    for part in webhook_signature.split():
+        if part.startswith("v1,"):
+            candidate = part[3:].strip()
+            if hmac.compare_digest(expected_b64, candidate):
+                return True
+    return False
+
+
+def verify_paddle_signature(raw_body: bytes, paddle_sig_header: str) -> bool:
+    """Verify Paddle Billing `Paddle-Signature: ts=...;h1=...` header."""
+    secret = os.getenv("PADDLE_WEBHOOK_SECRET", "").strip()
+    if not secret or not paddle_sig_header:
+        return False
+    parts = dict(item.split("=", 1) for item in paddle_sig_header.split(";") if "=" in item)
+    ts = parts.get("ts", "").strip()
+    h1 = parts.get("h1", "").strip()
+    if not ts or not h1:
+        return False
+    signed_payload = f"{ts}:".encode("utf-8") + raw_body
+    expected = hmac.new(secret.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, h1)
 
 
 def verify_stripe_signature(raw_body: bytes, stripe_sig_header: str) -> bool:
@@ -55,7 +96,7 @@ async def deliver_license_email(
 ) -> dict[str, Any]:
     """Email the signed Ed25519 license.key file automatically via Resend API or SMTP."""
     filename = f"aiin_{tier.lower()}_license.key"
-    subject = f"Your AIIN {tier} License Key — Ready to Activate Offline"
+    subject = f"Your AIIN {tier} Offline License Key — Ready to Activate"
     body_text = (
         f"Hello {organization},\n\n"
         f"Thank you for subscribing to AIIN ({tier} Plan — valid for {valid_days} days).\n"
@@ -124,7 +165,7 @@ async def issue_and_email_paid_license(
     tier: str,
     annual: bool = False,
 ) -> dict[str, Any]:
-    valid_days = 365 if annual else 35  # 5-day grace window on monthly billing
+    valid_days = 365 if annual else 35
     key_obj = generate_signed_license_key(
         tier=tier,
         organization=organization or buyer_email,

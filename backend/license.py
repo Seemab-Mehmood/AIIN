@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import secrets
+import socket
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+import httpx
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey,
@@ -24,6 +27,20 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
 )
 
 from backend.config import LICENSE_KEY_PATH, LICENSE_STATE_PATH
+
+# Polar.sh Live Store Configuration (MOLAB PAKISTAN)
+POLAR_ORGANIZATION_ID = os.getenv(
+    "POLAR_ORGANIZATION_ID", "f3c2b305-a568-454f-ba8d-71a40aa0f0c9"
+).strip()
+POLAR_CHECKOUT_STANDARD_URL = os.getenv(
+    "AIIN_CHECKOUT_STANDARD_URL",
+    "https://buy.polar.sh/polar_cl_IhTGKeIv7euB6R2V3f3mZotTUEwnztqij4vyP4Mq7jW",
+).strip()
+POLAR_CHECKOUT_PREMIUM_URL = os.getenv(
+    "AIIN_CHECKOUT_PREMIUM_URL",
+    "https://buy.polar.sh/polar_cl_wUt0r9oHz6LjKLQDNPKmFnZlDrYgRBseuXtJc291sX9",
+).strip()
+POLAR_API_BASE = os.getenv("POLAR_API_BASE", "https://api.polar.sh").rstrip("/")
 
 # Deterministic 32-byte Ed25519 seed for local offline verification and sample key generation.
 # In an enterprise air-gapped deployment, replace the embedded public key with the
@@ -92,21 +109,26 @@ def generate_signed_license_key(
     tier: str = "PREMIUM",
     organization: str = "AIIN Local Workstation",
     valid_days: int = 365,
+    extra_fields: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Generate a cryptographically signed Ed25519 .key structure for offline testing."""
+    """Generate a cryptographically signed Ed25519 .key structure for offline verification."""
     normalized_tier = tier.upper().strip()
     if normalized_tier not in TIER_ORDER:
         raise ValueError(f"Unsupported tier: {tier}. Expected FREE, STANDARD, or PREMIUM.")
 
     now = datetime.now(timezone.utc)
     expires = now + timedelta(days=valid_days)
-    payload = {
+    payload: dict[str, Any] = {
         "license_id": f"AIIN-{normalized_tier[:4]}-{secrets.token_hex(4).upper()}",
         "org": organization.strip() or "AIIN Local Workstation",
         "tier": normalized_tier,
         "issued_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "expires_at": expires.strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    if extra_fields:
+        for k, v in extra_fields.items():
+            if v is not None:
+                payload[k] = v
     signature = _DEMO_PRIVATE_KEY.sign(_canonical_payload_bytes(payload))
     return {
         "product": "AIIN",
@@ -115,6 +137,44 @@ def generate_signed_license_key(
         "payload": payload,
         "signature": base64.b64encode(signature).decode("ascii"),
     }
+
+
+def _extract_polar_error(resp: httpx.Response) -> str:
+    """Return a friendly, non-technical error message from Polar's API response."""
+    try:
+        body = resp.json()
+        detail = body.get("detail")
+        if isinstance(detail, str) and detail.strip():
+            return f"Polar verification failed: {detail.strip()}"
+        if isinstance(detail, list) and detail:
+            msg = detail[0].get("msg") if isinstance(detail[0], dict) else str(detail[0])
+            if msg:
+                return f"Polar verification failed: {msg}"
+    except Exception:
+        pass
+    if resp.status_code == 404:
+        return "License key not found in Molab Pakistan's Polar store. Please double-check for typos."
+    if resp.status_code == 403:
+        return "This license key has reached its device limit or is inactive. Manage devices in your Polar Customer Portal."
+    return f"Polar license verification returned HTTP {resp.status_code}."
+
+
+def _infer_tier_from_polar(key_str: str, lk: dict[str, Any]) -> str:
+    """Determine STANDARD vs PREMIUM from Polar license key prefix or metadata."""
+    upper_key = key_str.upper().strip()
+    if (
+        upper_key.startswith(("AIIN-PRO", "AIIN_PRO", "AIIN-PREM", "AIIN_PREM", "PRO-", "PREM-"))
+        or "-PRO-" in upper_key
+        or "PREMIUM" in upper_key
+        or "CLINICAL" in upper_key
+    ):
+        return "PREMIUM"
+    if upper_key.startswith(("AIIN-STD", "AIIN_STD", "STD-")) or "-STD-" in upper_key:
+        return "STANDARD"
+    blob = json.dumps(lk).upper()
+    if "PREMIUM" in blob or "CLINICAL" in blob or "AIIN-PRO" in blob:
+        return "PREMIUM"
+    return "STANDARD"
 
 
 def verify_license_bytes(raw_bytes: bytes) -> dict[str, Any]:
@@ -248,6 +308,122 @@ class LicenseManager:
         return {
             "accepted": True,
             "verified": verified,
+            "status": self.get_status(),
+        }
+
+    def activate_polar_key(self, raw_key: str, label: str = "") -> dict[str, Any]:
+        """Validate/activate a Polar.sh license key (AIIN-STD-... or AIIN-PRO-...)
+        via Polar's public Customer Portal API and cache a locally signed offline key.
+        """
+        clean_key = (raw_key or "").strip()
+        if len(clean_key) < 8:
+            return {
+                "accepted": False,
+                "error": "Please enter a valid Polar license key (for example AIIN-STD-... or AIIN-PRO-...).",
+                "status": self.get_status(),
+            }
+
+        org_id = os.getenv("POLAR_ORGANIZATION_ID", POLAR_ORGANIZATION_ID).strip()
+        device_label = (label or "").strip() or socket.gethostname() or "AIIN Desktop"
+
+        try:
+            with httpx.Client(timeout=15.0) as client:
+                # 1. Attempt device activation first (handles activation limits if enabled on Polar)
+                act_resp = client.post(
+                    f"{POLAR_API_BASE}/v1/customer-portal/license-keys/activate",
+                    json={
+                        "key": clean_key,
+                        "organization_id": org_id,
+                        "label": device_label[:80],
+                    },
+                )
+                activation_id: str | None = None
+                lk: dict[str, Any] | None = None
+
+                if act_resp.status_code in (200, 201):
+                    data = act_resp.json()
+                    activation_id = data.get("id")
+                    lk = data.get("license_key") if isinstance(data.get("license_key"), dict) else data
+                else:
+                    # 2. If Polar benefit has no activation limit configured (403 "does not support activations"),
+                    # fall back cleanly to Polar's public /validate endpoint.
+                    err_text = act_resp.text.lower()
+                    if act_resp.status_code == 403 and ("does not support" in err_text or "activation" in err_text and "limit" not in err_text):
+                        val_resp = client.post(
+                            f"{POLAR_API_BASE}/v1/customer-portal/license-keys/validate",
+                            json={"key": clean_key, "organization_id": org_id},
+                        )
+                        if val_resp.status_code != 200:
+                            detail = _extract_polar_error(val_resp)
+                            return {"accepted": False, "error": detail, "status": self.get_status()}
+                        lk = val_resp.json()
+                    else:
+                        detail = _extract_polar_error(act_resp)
+                        return {"accepted": False, "error": detail, "status": self.get_status()}
+        except httpx.RequestError as exc:
+            return {
+                "accepted": False,
+                "error": f"Could not reach Polar.sh to verify this key ({exc}). Check your internet connection for first-time activation, or upload an offline license.key file.",
+                "status": self.get_status(),
+            }
+
+        if not isinstance(lk, dict):
+            return {"accepted": False, "error": "Unexpected response from Polar license server.", "status": self.get_status()}
+
+        lk_status = str(lk.get("status") or "").lower()
+        if lk_status != "granted":
+            return {
+                "accepted": False,
+                "error": f"This license key is not active (Polar status: '{lk_status or 'invalid'}'). Please check your subscription in the Polar Customer Portal.",
+                "status": self.get_status(),
+            }
+
+        # Check Polar expiry if present
+        valid_days = 35  # 30-day billing cycle + 5-day offline grace window
+        polar_exp = lk.get("expires_at")
+        if polar_exp:
+            try:
+                exp_dt = datetime.fromisoformat(str(polar_exp).replace("Z", "+00:00"))
+                delta_days = (exp_dt - datetime.now(timezone.utc)).days
+                if delta_days < 0:
+                    return {
+                        "accepted": False,
+                        "error": f"This Polar license key expired on {polar_exp}.",
+                        "status": self.get_status(),
+                    }
+                valid_days = max(1, min(delta_days + 1, 366))
+            except ValueError:
+                pass
+
+        tier = _infer_tier_from_polar(clean_key, lk)
+        display_key = str(lk.get("display_key") or f"{clean_key[:10]}****")
+        signed_obj = generate_signed_license_key(
+            tier=tier,
+            organization=f"Polar Subscriber ({display_key})",
+            valid_days=valid_days,
+            extra_fields={
+                "provider": "polar",
+                "polar_license_id": lk.get("id"),
+                "polar_activation_id": activation_id,
+                "polar_display_key": display_key,
+            },
+        )
+        raw_bytes = json.dumps(signed_obj, indent=2).encode("utf-8")
+        self.key_path.parent.mkdir(parents=True, exist_ok=True)
+        self.key_path.write_bytes(raw_bytes)
+
+        # Turn off demo mode if user just activated a real paid key
+        state = self._read_state()
+        if state.get("demo_unlock_all"):
+            state["demo_unlock_all"] = False
+            self._write_state(state)
+
+        return {
+            "accepted": True,
+            "provider": "polar",
+            "tier": tier,
+            "display_key": display_key,
+            "verified": verify_license_bytes(raw_bytes),
             "status": self.get_status(),
         }
 

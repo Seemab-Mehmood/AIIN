@@ -52,10 +52,17 @@ from backend.config import (
     get_local_lan_ip,
 )
 from backend.database import AIINDatabase
-from backend.license import LicenseManager, generate_signed_license_key
+from backend.license import (
+    POLAR_CHECKOUT_PREMIUM_URL,
+    POLAR_CHECKOUT_STANDARD_URL,
+    POLAR_ORGANIZATION_ID,
+    LicenseManager,
+    generate_signed_license_key,
+)
 from backend.license_webhook import (
     issue_and_email_paid_license,
-    verify_lemonsqueezy_signature,
+    verify_paddle_signature,
+    verify_polar_signature,
     verify_stripe_signature,
 )
 from backend.llm_engine import LocalInferenceEngine
@@ -188,8 +195,13 @@ class SubscriptionOrderRequest(BaseModel):
     billing_cycle: str = Field(default="monthly", description="monthly | annual")
     organization: str = Field(..., min_length=2, max_length=160)
     email: str = Field(..., min_length=4, max_length=180)
-    payment_method: str = Field(default="Card / Stripe", max_length=80)
+    payment_method: str = Field(default="Card (Polar.sh)", max_length=80)
     notes: str = Field(default="", max_length=500)
+
+
+class PolarKeyActivateRequest(BaseModel):
+    key: str = Field(..., min_length=6, max_length=200)
+    label: str = Field(default="", max_length=80)
 
 
 # ---------------------------------------------------------------------------
@@ -392,9 +404,9 @@ async def api_pricing(request: Request) -> dict[str, Any]:
         },
         "payment_methods": [
             {
-                "id": "card_stripe",
-                "label": "International Card / Stripe Payment Link",
-                "instructions": "Pay securely by Visa, Mastercard, or Apple Pay. Your signed offline Ed25519 license.key is delivered via email immediately upon confirmation.",
+                "id": "card_polar",
+                "label": "International Card / Apple Pay (Polar.sh — Instant Key)",
+                "instructions": "Pay securely via Polar.sh (Visa, Mastercard, Apple Pay). Your AIIN-STD or AIIN-PRO license key is delivered instantly on checkout and by email.",
             },
             {
                 "id": "bank_wire",
@@ -407,15 +419,21 @@ async def api_pricing(request: Request) -> dict[str, Any]:
                 "instructions": "Available for clinics, universities, and offices across Pakistan. Quote your Order Reference (AIIN-SUB-...) for same-day license.key activation.",
             },
         ],
+        "polar_organization_id": POLAR_ORGANIZATION_ID,
+        "checkout_urls": {
+            "STANDARD": os.getenv("AIIN_CHECKOUT_STANDARD_URL", POLAR_CHECKOUT_STANDARD_URL),
+            "PREMIUM": os.getenv("AIIN_CHECKOUT_PREMIUM_URL", POLAR_CHECKOUT_PREMIUM_URL),
+        },
         "tiers": [
             {
                 "id": "FREE",
                 "name": "Community / Free",
                 "monthly_usd": 0,
                 "annual_usd": 0,
+                "checkout_url": "",
                 "tagline": "Run 100% locally on your own custom documents forever.",
                 "features": [
-                    "Local desktop install (Windows, macOS, Linux, Docker)",
+                    "Native click-to-install desktop app (Windows / Mac / Linux)",
                     "Upload & delete custom PDF, DOCX, TXT, CSV files",
                     "Cited Onboarding & Archive Chat ([Source: file, Page X])",
                     "Local LAN /onboard sharing & /portal + /embed widget",
@@ -424,38 +442,40 @@ async def api_pricing(request: Request) -> dict[str, Any]:
             },
             {
                 "id": "STANDARD",
-                "name": "Standard Office",
-                "monthly_usd": 29,
-                "annual_usd": 290,
-                "tagline": "For teams drafting official documents and tracking policy diffs.",
+                "name": "AIIN Standard",
+                "monthly_usd": 7,
+                "annual_usd": 70,
+                "checkout_url": os.getenv("AIIN_CHECKOUT_STANDARD_URL", POLAR_CHECKOUT_STANDARD_URL),
+                "tagline": "For homes & teams drafting official documents and tracking policy diffs.",
                 "features": [
                     "Everything in Community / Free",
                     "Split-Screen Writing & Documentation Assistant (Letters, Memos, Policies, SOPs)",
                     "SQLite History & Document Diff Tracker (SHA-256 versioning + line diffs)",
-                    "Offline Ed25519 signed license.key (zero cloud check-ins)",
+                    "Instant AIIN-STD Polar license key + offline activation",
                     "Email setup & migration support",
                 ],
             },
             {
                 "id": "PREMIUM",
-                "name": "Premium + AIIN Clinical Pro",
-                "monthly_usd": 79,
-                "annual_usd": 790,
+                "name": "AIIN Premium + Clinical",
+                "monthly_usd": 15,
+                "annual_usd": 150,
+                "checkout_url": os.getenv("AIIN_CHECKOUT_PREMIUM_URL", POLAR_CHECKOUT_PREMIUM_URL),
                 "tagline": "Full visual SOP training studio + dedicated MedGemma Clinical suite.",
                 "features": [
-                    "Everything in Standard Office",
+                    "Everything in AIIN Standard",
                     "Visual & Video Bot Studio (Slide decks, voiceover scripts & avatar presenter)",
-                    "Dedicated AIIN Clinical (Molab Pakistan) with open-source MedGemma 4B/27B support",
-                    "Multi-workstation signed .key deployment & onboarding support",
-                    "Full Instagram & LinkedIn Brand Media Toolkit",
+                    "Dedicated AIIN Clinical (MOLAB PAKISTAN) with open-source MedGemma 4B/27B support",
+                    "Instant AIIN-PRO Polar license key + multi-device activation",
+                    "Clinical administrative templates (SOAP outlines, checklists, discharge drafts)",
                 ],
             },
         ],
         "upgrade_steps": [
-            "Select your tier (STANDARD or PREMIUM) and submit your fee payment to receive your signed offline license.key file.",
-            "Open your local AIIN app (http://127.0.0.1:8080/app) and click the License / Subscription badge in the top-right header.",
-            "Upload your license.key file — AIIN verifies the Ed25519 cryptographic signature 100% offline and activates your upgraded modules immediately.",
-            "To renew or upgrade from STANDARD to PREMIUM later, simply upload the new license.key file — all existing documents, SQLite history, and vectors stay untouched.",
+            "Click Subscribe on AIIN Standard ($7/mo) or AIIN Premium + Clinical ($15/mo) to complete checkout on Polar.sh.",
+            "Copy your AIIN-STD or AIIN-PRO license key right from the checkout receipt (also emailed automatically).",
+            "Open your AIIN desktop app, click the License button in the top-right header, and paste your license key.",
+            "AIIN activates immediately and caches a signed offline key on your computer — all your documents stay untouched.",
         ],
         "share": _share_urls(request),
         "public_base": public_base,
@@ -469,10 +489,10 @@ async def api_create_subscription_order(req: SubscriptionOrderRequest) -> dict[s
         raise HTTPException(status_code=400, detail="Paid subscription tier must be STANDARD or PREMIUM.")
     cycle = "annual" if req.billing_cycle.lower().strip() == "annual" else "monthly"
     prices = {
-        ("STANDARD", "monthly"): 29,
-        ("STANDARD", "annual"): 290,
-        ("PREMIUM", "monthly"): 79,
-        ("PREMIUM", "annual"): 790,
+        ("STANDARD", "monthly"): 7,
+        ("STANDARD", "annual"): 70,
+        ("PREMIUM", "monthly"): 15,
+        ("PREMIUM", "annual"): 150,
     }
     amount = prices[(tier, cycle)]
     order_ref = f"AIIN-SUB-{tier[:4]}-{secrets.token_hex(3).upper()}"
@@ -486,7 +506,8 @@ async def api_create_subscription_order(req: SubscriptionOrderRequest) -> dict[s
         payment_method=req.payment_method.strip(),
         notes=req.notes.strip(),
     )
-    checkout_url = os.getenv(f"AIIN_CHECKOUT_{tier}_URL", "")
+    default_url = POLAR_CHECKOUT_PREMIUM_URL if tier == "PREMIUM" else POLAR_CHECKOUT_STANDARD_URL
+    checkout_url = os.getenv(f"AIIN_CHECKOUT_{tier}_URL", default_url)
     return {
         "order": saved,
         "checkout_url": checkout_url,
@@ -503,28 +524,35 @@ async def api_list_subscription_orders() -> dict[str, Any]:
     return {"orders": db.list_subscription_orders()}
 
 
-@app.post("/api/webhooks/lemonsqueezy")
-async def webhook_lemonsqueezy(request: Request) -> dict[str, Any]:
-    """Automated Lemon Squeezy payment webhook -> signs Ed25519 license.key & emails customer."""
+@app.post("/api/webhooks/polar")
+async def webhook_polar(request: Request) -> dict[str, Any]:
+    """Optional Polar.sh webhook -> also emails a signed offline Ed25519 license.key."""
     raw = await request.body()
-    sig = request.headers.get("X-Signature", "")
-    if not verify_lemonsqueezy_signature(raw, sig):
-        raise HTTPException(status_code=401, detail="Invalid Lemon Squeezy webhook signature.")
+    if not verify_polar_signature(
+        raw,
+        request.headers.get("webhook-id", ""),
+        request.headers.get("webhook-timestamp", ""),
+        request.headers.get("webhook-signature", ""),
+    ):
+        raise HTTPException(status_code=401, detail="Invalid Polar webhook signature.")
 
     event = json.loads(raw.decode("utf-8"))
-    event_name = event.get("meta", {}).get("event_name", "")
-    if event_name not in {"order_created", "subscription_created", "subscription_payment_success"}:
-        return {"ignored": True, "event": event_name}
+    event_type = str(event.get("type") or "")
+    if event_type not in {"order.paid", "subscription.active"}:
+        return {"ignored": True, "type": event_type}
 
-    attrs = event.get("data", {}).get("attributes", {})
-    buyer_email = str(attrs.get("user_email") or "").strip()
-    buyer_name = str(attrs.get("user_name") or buyer_email).strip()
-    product_text = f"{attrs.get('first_order_item', {}).get('product_name', '')} {attrs.get('variant_name', '')}".lower()
-    tier = "PREMIUM" if ("premium" in product_text or "clinical" in product_text) else "STANDARD"
-    annual = "year" in product_text or "annual" in product_text
+    data = event.get("data") or {}
+    customer = data.get("customer") or {}
+    product = data.get("product") or {}
+    meta = {**(product.get("metadata") or {}), **(data.get("metadata") or {})}
+    buyer_email = str(customer.get("email") or data.get("customer_email") or "").strip()
+    buyer_name = str(meta.get("organization") or customer.get("name") or buyer_email).strip()
+    prod_name = str(product.get("name") or "").lower()
+    tier = "PREMIUM" if (str(meta.get("tier", "")).upper() == "PREMIUM" or "premium" in prod_name or "clinical" in prod_name) else "STANDARD"
+    annual = str(meta.get("billing_cycle", "")).lower() == "annual" or "year" in prod_name
 
     if not buyer_email:
-        raise HTTPException(status_code=400, detail="Missing buyer email in webhook payload.")
+        raise HTTPException(status_code=400, detail="Missing customer email in Polar payload.")
 
     result = await issue_and_email_paid_license(
         buyer_email=buyer_email, organization=buyer_name, tier=tier, annual=annual
@@ -533,7 +561,42 @@ async def webhook_lemonsqueezy(request: Request) -> dict[str, Any]:
         event_type="license_auto_issued",
         category="Subscriptions",
         title=f"Auto-issued {tier} license.key to {buyer_email}",
-        details=f"Provider: Lemon Squeezy · License ID: {result['license_id']}",
+        details=f"Provider: Polar.sh · License ID: {result['license_id']}",
+    )
+    return {"issued": True, **result}
+
+
+@app.post("/api/webhooks/paddle")
+async def webhook_paddle(request: Request) -> dict[str, Any]:
+    """Optional Paddle Billing webhook -> signs Ed25519 license.key & emails customer."""
+    raw = await request.body()
+    sig = request.headers.get("Paddle-Signature", "")
+    if not verify_paddle_signature(raw, sig):
+        raise HTTPException(status_code=401, detail="Invalid Paddle webhook signature.")
+
+    event = json.loads(raw.decode("utf-8"))
+    event_type = str(event.get("event_type") or "")
+    if event_type not in {"transaction.completed", "subscription.activated"}:
+        return {"ignored": True, "event_type": event_type}
+
+    data = event.get("data") or {}
+    custom = data.get("custom_data") or {}
+    buyer_email = str(custom.get("email") or data.get("customer_email") or "").strip()
+    buyer_name = str(custom.get("organization") or buyer_email).strip()
+    tier = "PREMIUM" if str(custom.get("tier", "")).upper() == "PREMIUM" else "STANDARD"
+    annual = str(custom.get("billing_cycle", "")).lower() == "annual"
+
+    if not buyer_email:
+        raise HTTPException(status_code=400, detail="Missing buyer email in Paddle payload.")
+
+    result = await issue_and_email_paid_license(
+        buyer_email=buyer_email, organization=buyer_name, tier=tier, annual=annual
+    )
+    db.log_audit(
+        event_type="license_auto_issued",
+        category="Subscriptions",
+        title=f"Auto-issued {tier} license.key to {buyer_email}",
+        details=f"Provider: Paddle · License ID: {result['license_id']}",
     )
     return {"issued": True, **result}
 
@@ -1100,6 +1163,20 @@ async def api_social_kit_download(
 @app.get("/api/license")
 async def api_license_status() -> dict[str, Any]:
     return license_mgr.get_status()
+
+
+@app.post("/api/license/activate-polar")
+async def api_license_activate_polar(req: PolarKeyActivateRequest) -> dict[str, Any]:
+    result = license_mgr.activate_polar_key(req.key, label=req.label)
+    if not result["accepted"]:
+        raise HTTPException(status_code=400, detail=result["error"])
+    db.log_audit(
+        event_type="license_activated",
+        category="Security & License",
+        title=f"Activated Polar License Key ({result['tier']})",
+        details=f"Provider: Polar.sh · Key: {result.get('display_key', 'AIIN')}",
+    )
+    return result
 
 
 @app.post("/api/license/upload")
