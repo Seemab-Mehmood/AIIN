@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import importlib
 import os
 import re
 import secrets
@@ -26,10 +27,23 @@ from backend.config import (
     ensure_directories,
 )
 from backend.database import AIINDatabase
-from backend.license import (
-    POLAR_CHECKOUT_PREMIUM_URL,
-    POLAR_CHECKOUT_STANDARD_URL,
-    LicenseManager,
+import backend.license as _license_mod
+
+if not hasattr(_license_mod, "POLAR_CHECKOUT_STANDARD_URL") or not hasattr(
+    _license_mod.LicenseManager, "activate_polar_key"
+):
+    _license_mod = importlib.reload(_license_mod)
+
+LicenseManager = _license_mod.LicenseManager
+POLAR_CHECKOUT_STANDARD_URL = getattr(
+    _license_mod,
+    "POLAR_CHECKOUT_STANDARD_URL",
+    "https://buy.polar.sh/polar_cl_IhTGKeIv7euB6R2V3f3mZotTUEwnztqij4vyP4Mq7jW",
+)
+POLAR_CHECKOUT_PREMIUM_URL = getattr(
+    _license_mod,
+    "POLAR_CHECKOUT_PREMIUM_URL",
+    "https://buy.polar.sh/polar_cl_wUt0r9oHz6LjKLQDNPKmFnZlDrYgRBseuXtJc291sX9",
 )
 from backend.llm_engine import LocalInferenceEngine
 from backend.parsers import parse_document_bytes
@@ -183,7 +197,7 @@ st.markdown(MOLAB_CSS, unsafe_allow_html=True)
 # Cached Backends (Zero Fabricated Data — 100% Custom User Vaults)
 # ---------------------------------------------------------------------------
 @st.cache_resource
-def get_engines():
+def get_engines(_cache_ver: str = "polar-v2"):
     db = AIINDatabase()
     rag = OfflineRAGEngine()
     llm = LocalInferenceEngine()
@@ -192,7 +206,7 @@ def get_engines():
     return db, rag, llm, lic, clin
 
 
-db, rag, llm, license_mgr, clinical_engine = get_engines()
+db, rag, llm, license_mgr, clinical_engine = get_engines("polar-v2")
 
 
 def run_async(coro):
