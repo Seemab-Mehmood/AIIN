@@ -242,7 +242,7 @@
       <div class="header-actions">
         <a href="/clinical" class="btn btn-sm" style="border-color:var(--emerald-border);color:var(--forest);">AIIN Clinical</a>
         <a href="/app" class="btn btn-navy btn-sm">Try Workspace</a>
-        <a href="/api/download-local-kit" class="btn btn-primary btn-sm">Download Free</a>
+        <a href="https://github.com/Seemab-Mehmood/AIIN/releases/download/v2.1.0/AIIN-Setup.exe" class="btn btn-primary btn-sm">Download App (.exe)</a>
       </div>
     </div>
   </header>
@@ -350,8 +350,8 @@
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-num">1</div>
-          <h3 style="font-size:18px;margin-bottom:8px;">Download &amp; Open on Your Computer</h3>
-          <p style="font-size:13.5px;">Download AIIN free from this page and open it on Windows, Mac, or Linux. It opens right inside your regular web browser — privately on your own device.</p>
+          <h3 style="font-size:18px;margin-bottom:8px;">Download &amp; Install Like Any Desktop App</h3>
+          <p style="font-size:13.5px;">Download <code>AIIN-Setup.exe</code> free from this page, double-click to install (just like Antigravity or Chrome), and click the AIIN icon on your desktop. Zero coding or Python setup required.</p>
         </div>
         <div class="step-card">
           <div class="step-num">2</div>
@@ -469,7 +469,10 @@
           <h2 class="section-title">How to Install &amp; Run AIIN on Your Own Computer</h2>
           <p class="section-sub">Follow the 3 short steps for your computer below. Everything stays 100% private on your own machine.</p>
         </div>
-        <a href="/api/download-local-kit" class="btn btn-primary btn-lg">&#11015; Download AIIN Free (.zip)</a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="https://github.com/Seemab-Mehmood/AIIN/releases/download/v2.1.0/AIIN-Setup.exe" class="btn btn-primary btn-lg">&#11015; Download AIIN Desktop App (.exe)</a>
+          <a href="/api/download-local-kit" class="btn btn-sm" style="align-self:center;">Source Kit (.zip)</a>
+        </div>
       </div>
 
       <div class="card card-pad">
@@ -501,7 +504,7 @@
         <a href="/app">AIIN Workspace</a>
         <a href="/clinical">AIIN Clinical</a>
         <a href="#pricing">Plans &amp; Pricing</a>
-        <a href="/api/download-local-kit">Download Free</a>
+        <a href="https://github.com/Seemab-Mehmood/AIIN/releases/download/v2.1.0/AIIN-Setup.exe">Download Desktop App</a>
       </div>
     </div>
   </footer>
@@ -594,17 +597,16 @@
 
       const OS_GUIDES = {
         windows: {
-          title: "Windows Computer (3 Simple Steps)",
-          code: `Step 1: Click "Download AIIN Free (.zip)" above and unzip the folder (for example into C:\\AIIN).
+          title: "Windows Desktop App — Click to Install (Recommended)",
+          code: `Step 1: Click "Download AIIN Desktop App (.exe)" above to download AIIN-Setup.exe.
 
-Step 2: Make sure Python 3.11 or 3.12 is installed (from python.org), then open PowerShell inside that folder and run:
-  python -m venv .venv
-  .venv\\Scripts\\pip install -r requirements.txt
+Step 2: Double-click AIIN-Setup.exe and click Next -> Install -> Finish.
+        (No Python, no terminal, and no ZIP extraction needed!)
 
-Step 3: Double-click start_aiin.bat (or run):
-  .venv\\Scripts\\python -m uvicorn backend.main:app --host 0.0.0.0 --port 8080
+Step 3: Double-click the "AIIN" icon on your Desktop or Start Menu.
+        AIIN opens immediately in its own private native desktop window!
 
-Now open http://127.0.0.1:8080/app in your browser — AIIN is running privately inside your home!`,
+(All your documents stay permanently inside your own PC at %LOCALAPPDATA%\\AIIN\\data.)`,
         },
         maclinux: {
           title: "Mac & Linux Computer (3 Simple Steps)",

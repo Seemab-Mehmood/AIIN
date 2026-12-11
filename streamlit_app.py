@@ -146,12 +146,19 @@ MOLAB_CSS = """
     padding: 6px 10px;
     border-radius: 14px;
     border: 1px solid rgba(10, 36, 99, 0.10);
+    flex-wrap: wrap;
   }
   .stTabs [data-baseweb="tab"] {
-    border-radius: 10px;
-    padding: 10px 18px;
+    border-radius: 10px !important;
+    padding: 10px 20px !important;
     font-weight: 700;
     color: #475569;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  .stTabs [data-baseweb="tab"] p {
+    padding: 0 4px;
+    margin: 0;
   }
   .stTabs [aria-selected="true"] {
     background: linear-gradient(135deg, #0A2463 0%, #0D9473 100%) !important;
@@ -274,11 +281,14 @@ with st.sidebar:
             st.rerun()
 
     st.divider()
-    installer_url = get_secret("AIIN_INSTALLER_URL", "")
+    installer_url = get_secret(
+        "AIIN_INSTALLER_URL",
+        "https://github.com/Seemab-Mehmood/AIIN/releases/download/v2.1.0/AIIN-Setup.exe",
+    )
     st.markdown("**Run Privately on Your Computer**")
-    st.caption("Download the native desktop app so all files stay 100% inside your own home, office, or clinic.")
+    st.caption("Download the click-to-install Windows app so all files stay 100% inside your own home, office, or clinic.")
     if installer_url:
-        st.link_button("⬇️ Download AIIN Desktop App", installer_url, use_container_width=True, type="primary")
+        st.link_button("⬇️ Download AIIN Desktop App (.exe)", installer_url, use_container_width=True, type="primary")
     else:
         local_exe = Path(__file__).resolve().parent / "dist" / "AIIN-Setup.exe"
         if local_exe.is_file():
@@ -556,7 +566,8 @@ with tab_clinical:
     cm1, cm2, cm3 = st.columns(3)
     cm1.metric("Clinical Documents", len(c_docs))
     cm2.metric("Isolated Clinical Passages", clinical_engine.rag.total_chunks())
-    cm3.metric("MedGemma Model Target", clinical_engine.get_runtime_config()["selected_model"])
+    _sel_mod = clinical_engine.get_runtime_config()["selected_model"]
+    cm3.metric("MedGemma Model", "MedGemma 27B" if "27b" in _sel_mod else "MedGemma 4B")
 
     if c_docs:
         with st.expander(f"Manage Clinical Documents ({len(c_docs)}) — Delete Anytime", expanded=True):

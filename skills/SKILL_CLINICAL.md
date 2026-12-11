@@ -1,7 +1,7 @@
 ---
 name: aiin-clinical-medgemma
 description: Isolated clinical grounding skill for AIIN Clinical powered by Google open-source MedGemma.
-updated_at: 2026-12-10T06:26:41Z
+updated_at: 2026-12-11T04:27:05Z
 model_family: google/medgemma-4b-it | google/medgemma-27b-text-it
 ---
 
