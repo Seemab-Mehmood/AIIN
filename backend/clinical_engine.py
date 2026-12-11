@@ -101,10 +101,26 @@ def discover_medgemma_litert_path(configured_path: str = "") -> Path | None:
 class MedGemmaClinicalEngine:
     """Isolated MedGemma-powered clinical RAG & documentation engine."""
 
-    def __init__(self) -> None:
-        ensure_clinical_dirs()
-        self.db = AIINDatabase(db_path=CLINICAL_DB_PATH)
-        self.rag = OfflineRAGEngine(persist_dir=CLINICAL_CHROMA_DIR)
+    def __init__(self, base_dir: Path | None = None) -> None:
+        if base_dir is not None:
+            root = Path(base_dir)
+            self.db_path = root / "aiin_clinical.db"
+            self.chroma_dir = root / "chroma_clinical"
+            self.uploads_dir = root / "clinical_uploads"
+            self.config_path = root / "clinical_config.json"
+            self.skill_md_path = root / "CLINICAL_SKILL.md"
+            for d in (self.chroma_dir, self.uploads_dir):
+                d.mkdir(parents=True, exist_ok=True)
+        else:
+            ensure_clinical_dirs()
+            self.db_path = CLINICAL_DB_PATH
+            self.chroma_dir = CLINICAL_CHROMA_DIR
+            self.uploads_dir = CLINICAL_UPLOADS_DIR
+            self.config_path = CLINICAL_CONFIG_PATH
+            self.skill_md_path = CLINICAL_SKILL_MD_PATH
+
+        self.db = AIINDatabase(db_path=self.db_path)
+        self.rag = OfflineRAGEngine(persist_dir=self.chroma_dir)
         self.sync_clinical_skill_md()
 
     def close(self) -> None:
@@ -121,9 +137,9 @@ class MedGemmaClinicalEngine:
             "temperature": 0.15,
             "strict_grounding": True,
         }
-        if CLINICAL_CONFIG_PATH.exists():
+        if self.config_path.exists():
             try:
-                saved = json.loads(CLINICAL_CONFIG_PATH.read_text(encoding="utf-8"))
+                saved = json.loads(self.config_path.read_text(encoding="utf-8"))
                 defaults.update({k: v for k, v in saved.items() if v is not None})
             except Exception:
                 pass
@@ -143,8 +159,8 @@ class MedGemmaClinicalEngine:
         ):
             if key in updates and updates[key] is not None:
                 cfg[key] = updates[key]
-        CLINICAL_CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
-        CLINICAL_CONFIG_PATH.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+        self.config_path.parent.mkdir(parents=True, exist_ok=True)
+        self.config_path.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
         return cfg
 
     async def _probe_ollama_medgemma(self, cfg: dict[str, Any]) -> str | None:
@@ -220,8 +236,8 @@ class MedGemmaClinicalEngine:
             "config": safe_cfg,
             "disclaimer": CLINICAL_DISCLAIMER,
             "isolation": {
-                "sqlite_db": CLINICAL_DB_PATH.name,
-                "chroma_dir": CLINICAL_CHROMA_DIR.name,
+                "sqlite_db": self.db_path.name,
+                "chroma_dir": self.chroma_dir.name,
                 "phi_local_only": True,
             },
         }
@@ -378,7 +394,7 @@ class MedGemmaClinicalEngine:
         sha256_hash = hashlib.sha256(raw_bytes).hexdigest()
         parsed = parse_document_bytes(safe_name, raw_bytes)
 
-        stored_path = CLINICAL_UPLOADS_DIR / safe_name
+        stored_path = self.uploads_dir / safe_name
         stored_path.parent.mkdir(parents=True, exist_ok=True)
         stored_path.write_bytes(raw_bytes)
 
@@ -426,8 +442,8 @@ class MedGemmaClinicalEngine:
     def reset_vault(self) -> None:
         self.rag.clear_all()
         self.db.clear_all_data()
-        if CLINICAL_UPLOADS_DIR.exists():
-            for p in CLINICAL_UPLOADS_DIR.iterdir():
+        if self.uploads_dir.exists():
+            for p in self.uploads_dir.iterdir():
                 if p.is_file():
                     try:
                         p.unlink()
@@ -742,5 +758,6 @@ class MedGemmaClinicalEngine:
                 lines.append(
                     f"- **{d['filename']}** (v{d['version']}, {d['file_type']}, {d['page_count']}p): {d['summary_preview']}"
                 )
-        CLINICAL_SKILL_MD_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        return CLINICAL_SKILL_MD_PATH
+        self.skill_md_path.parent.mkdir(parents=True, exist_ok=True)
+        self.skill_md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        return self.skill_md_path

@@ -53,6 +53,7 @@ from backend.config import (
 )
 from backend.database import AIINDatabase
 from backend.license import (
+    DEV_MODE,
     POLAR_CHECKOUT_PREMIUM_URL,
     POLAR_CHECKOUT_STANDARD_URL,
     POLAR_ORGANIZATION_ID,
@@ -218,7 +219,7 @@ def _require_capability(feature: str) -> None:
                 "required_tier": needed,
                 "message": (
                     f"This module requires an AIIN {needed} subscription. "
-                    "Upload your signed Ed25519 license.key in License Activation or enable Demo Unlock for evaluation."
+                    "Paste your Polar.sh license key (AIIN-STD / AIIN-PRO) or upload a signed license.key under License Activation."
                 ),
             },
         )
@@ -1197,6 +1198,11 @@ async def api_license_upload(file: UploadFile = File(...)) -> dict[str, Any]:
 
 @app.post("/api/license/demo-toggle")
 async def api_license_demo_toggle(req: DemoToggleRequest) -> dict[str, Any]:
+    if not DEV_MODE:
+        raise HTTPException(
+            status_code=403,
+            detail="Demo Unlock is disabled in production builds. Please activate a Polar.sh license key or upload a signed license.key.",
+        )
     status = license_mgr.set_demo_unlock(req.enabled)
     db.log_audit(
         event_type="license_demo_toggle",
@@ -1209,6 +1215,11 @@ async def api_license_demo_toggle(req: DemoToggleRequest) -> dict[str, Any]:
 
 @app.post("/api/license/generate-sample")
 async def api_license_generate_sample(req: SampleKeyRequest) -> Response:
+    if not DEV_MODE:
+        raise HTTPException(
+            status_code=403,
+            detail="Sample key generation is disabled in production builds.",
+        )
     try:
         key_obj = generate_signed_license_key(tier=req.tier, organization=req.organization)
     except ValueError as exc:

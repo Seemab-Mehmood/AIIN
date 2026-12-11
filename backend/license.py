@@ -41,6 +41,7 @@ POLAR_CHECKOUT_PREMIUM_URL = os.getenv(
     "https://buy.polar.sh/polar_cl_wUt0r9oHz6LjKLQDNPKmFnZlDrYgRBseuXtJc291sX9",
 ).strip()
 POLAR_API_BASE = os.getenv("POLAR_API_BASE", "https://api.polar.sh").rstrip("/")
+DEV_MODE = os.getenv("AIIN_DEV_MODE", "").strip().lower() in {"1", "true", "yes"}
 
 # Deterministic 32-byte Ed25519 seed for local offline verification and sample key generation.
 # In an enterprise air-gapped deployment, replace the embedded public key with the
@@ -264,7 +265,7 @@ class LicenseManager:
 
     def get_status(self) -> dict[str, Any]:
         state = self._read_state()
-        demo_unlock = bool(state.get("demo_unlock_all", False))
+        demo_unlock = bool(state.get("demo_unlock_all", False)) if DEV_MODE else False
 
         key_info: dict[str, Any] = {
             "installed": False,
@@ -289,13 +290,14 @@ class LicenseManager:
             "effective_tier": effective_tier,
             "licensed_tier": key_info["tier"],
             "demo_unlock_all": demo_unlock,
+            "dev_mode": DEV_MODE,
             "key_installed": key_info["installed"],
             "key_valid": key_info["valid"],
             "key_payload": key_info["payload"],
             "key_error": key_info["error"],
             "capabilities": TIER_CAPABILITIES[effective_tier],
             "public_key_b64": EMBEDDED_PUBLIC_KEY_B64,
-            "algorithm": "Ed25519 (Offline)",
+            "algorithm": "Polar.sh + Ed25519 (Offline Cached)",
         }
 
     def install_key_bytes(self, raw_bytes: bytes) -> dict[str, Any]:
@@ -428,6 +430,8 @@ class LicenseManager:
         }
 
     def set_demo_unlock(self, enabled: bool) -> dict[str, Any]:
+        if not DEV_MODE:
+            return self.get_status()
         state = self._read_state()
         state["demo_unlock_all"] = bool(enabled)
         self._write_state(state)

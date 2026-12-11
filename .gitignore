@@ -5,6 +5,8 @@ __pycache__/
 data/
 exports/*.brain
 marketing_toolkit/
+issue_offline_key.py
+issued_keys/
 dist/
 build/
 *.spec

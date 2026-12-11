@@ -225,25 +225,24 @@
     if (!lic) return;
 
     const eff = lic.effective_tier || "FREE";
-    const labelText = lic.demo_unlock_all ? `DEMO: ALL (${eff})` : eff;
-    $("headerLicenseLabel").textContent = labelText;
-    $("modalEffectiveTier").textContent = lic.demo_unlock_all ? "PREMIUM (Demo Unlock Active)" : eff;
+    $("headerLicenseLabel").textContent = eff;
+    $("modalEffectiveTier").textContent = eff;
 
     const badgeClass =
       eff === "PREMIUM" ? "tier-tag premium" : eff === "STANDARD" ? "tier-tag standard" : "tier-tag free";
     $("modalTierBadge").className = badgeClass;
     $("modalTierBadge").textContent = eff;
-    $("demoUnlockToggle").checked = Boolean(lic.demo_unlock_all);
+    if ($("demoUnlockToggle")) {
+      $("demoUnlockToggle").checked = Boolean(lic.demo_unlock_all);
+    }
     $("modalPubKey").textContent = (lic.public_key_b64 || "").slice(0, 22) + "...";
 
     if (lic.key_valid && lic.key_payload) {
-      $("modalKeyMeta").textContent = `Verified Ed25519 Key · ${lic.key_payload.org} (${lic.key_payload.license_id}) · Expires ${lic.key_payload.expires_at.slice(0, 10)}`;
+      $("modalKeyMeta").textContent = `Active License · ${lic.key_payload.org} (${lic.key_payload.license_id}) · Expires ${lic.key_payload.expires_at.slice(0, 10)}`;
     } else if (lic.key_error) {
       $("modalKeyMeta").textContent = `Key error: ${lic.key_error}`;
     } else {
-      $("modalKeyMeta").textContent = lic.demo_unlock_all
-        ? "Demo Unlock All Tiers is enabled locally."
-        : "No .key file installed — running on FREE tier.";
+      $("modalKeyMeta").textContent = "Running on FREE Forever plan. Activate a Polar key or upload license.key to upgrade.";
     }
 
     $("tierBoxFree").classList.toggle("active", true);
@@ -1260,23 +1259,25 @@
       btn.addEventListener("click", openLicenseModal);
     });
 
-    $("demoUnlockToggle").addEventListener("change", async () => {
-      try {
-        await api("/api/license/demo-toggle", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ enabled: $("demoUnlockToggle").checked }),
-        });
-        await refreshStatus();
-        toast(
-          $("demoUnlockToggle").checked
-            ? "Demo Unlock enabled: All AIIN tiers unlocked!"
-            : "Demo Unlock disabled."
-        );
-      } catch (err) {
-        toast(err.message, true);
-      }
-    });
+    if ($("demoUnlockToggle")) {
+      $("demoUnlockToggle").addEventListener("change", async () => {
+        try {
+          await api("/api/license/demo-toggle", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ enabled: $("demoUnlockToggle").checked }),
+          });
+          await refreshStatus();
+          toast(
+            $("demoUnlockToggle").checked
+              ? "Demo Unlock enabled: All AIIN tiers unlocked!"
+              : "Demo Unlock disabled."
+          );
+        } catch (err) {
+          toast(err.message, true);
+        }
+      });
+    }
 
     if ($("btnActivatePolarKey")) {
       $("btnActivatePolarKey").addEventListener("click", async () => {

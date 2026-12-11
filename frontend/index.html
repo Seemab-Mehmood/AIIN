@@ -435,9 +435,9 @@
           <h3 style="font-size:20px;margin-bottom:8px;">Unlock Writing &amp; Documentation Assistant</h3>
           <p style="max-width:520px;margin:0 auto 18px;color:var(--slate);">
             Draft Official Letters, Internal Memos, Policy Summaries, and SOPs aligned to your company archive's
-            exact tone and citations. Upload an Ed25519 <span class="mono">license.key</span> or enable Demo Unlock.
+            exact tone and citations. Activate your Polar.sh license key (<span class="mono">AIIN-STD</span> / <span class="mono">AIIN-PRO</span>) or signed <span class="mono">license.key</span>.
           </p>
-          <button class="btn btn-primary" data-trigger-license>Activate STANDARD License / Demo Unlock</button>
+          <button class="btn btn-primary" data-trigger-license>Activate STANDARD License Key</button>
         </div>
 
         <div id="writerUnlocked" class="writer-split">
@@ -543,7 +543,7 @@
             Inspect the centralized SQLite chronological audit timeline, SHA-256 document versions, unified policy
             update diffs, and every past AI-generated draft.
           </p>
-          <button class="btn btn-primary" data-trigger-license>Activate STANDARD License / Demo Unlock</button>
+          <button class="btn btn-primary" data-trigger-license>Activate STANDARD License Key</button>
         </div>
 
         <div id="historyUnlocked">
@@ -588,7 +588,7 @@
             Transform uploaded corporate SOPs into visual step-by-step slides, automated voiceover scripts,
             and interactive local avatar training bots—ready to publish directly to your company portal.
           </p>
-          <button class="btn btn-primary" data-trigger-license>Activate PREMIUM License / Demo Unlock</button>
+          <button class="btn btn-primary" data-trigger-license>Activate PREMIUM License Key</button>
         </div>
 
         <div id="studioUnlocked">
@@ -822,23 +822,23 @@
   </main>
 
   <!-- ======================================================================
-       LICENSE ACTIVATION MODAL (OFFLINE Ed25519 + DEMO UNLOCK)
+       LICENSE ACTIVATION MODAL (POLAR.SH + OFFLINE Ed25519)
        ====================================================================== -->
   <div class="modal-backdrop hidden" id="licenseModal" role="dialog" aria-modal="true" aria-labelledby="licenseModalTitle">
     <div class="modal-panel">
       <div class="modal-header">
         <div>
-          <div class="section-kicker" style="margin-bottom:2px;">Offline Cryptographic Verification</div>
-          <h2 id="licenseModalTitle" style="font-size:18px;">AIIN License Activation (Ed25519)</h2>
+          <div class="section-kicker" style="margin-bottom:2px;">Polar.sh &amp; Offline Cryptographic Verification</div>
+          <h2 id="licenseModalTitle" style="font-size:18px;">AIIN License Activation</h2>
         </div>
         <button class="btn btn-ghost btn-sm" id="btnCloseLicense" aria-label="Close modal">&times; Close</button>
       </div>
       <div class="modal-body">
         <div class="card-alabaster" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--muted);">ACTIVE EFFECTIVE TIER</div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--muted);">ACTIVE PLAN</div>
             <div style="font-size:20px;font-weight:800;color:var(--obsidian);margin-top:2px;" id="modalEffectiveTier">FREE</div>
-            <div style="font-size:12px;color:var(--slate);margin-top:2px;" id="modalKeyMeta">No .key file installed — running on FREE tier.</div>
+            <div style="font-size:12px;color:var(--slate);margin-top:2px;" id="modalKeyMeta">Running on FREE Forever plan.</div>
           </div>
           <span class="tier-tag free" id="modalTierBadge">FREE</span>
         </div>
@@ -851,26 +851,15 @@
             <div style="color:var(--slate);">Onboarding Chat, LAN Share, /portal &amp; /embed Widget, .brain Export</div>
           </div>
           <div class="tier-box" id="tierBoxStandard">
-            <div class="tier-tag standard" style="margin-bottom:6px;">STANDARD</div>
+            <div class="tier-tag standard" style="margin-bottom:6px;">STANDARD · $7/mo</div>
             <div style="font-weight:700;color:var(--obsidian);margin-bottom:4px;">Office Suite</div>
             <div style="color:var(--slate);">Writing &amp; Documentation Assistant + SQLite History &amp; Diff Tracker</div>
           </div>
           <div class="tier-box" id="tierBoxPremium">
-            <div class="tier-tag premium" style="margin-bottom:6px;">PREMIUM</div>
-            <div style="font-weight:700;color:var(--obsidian);margin-bottom:4px;">Studio Pro</div>
-            <div style="color:var(--slate);">Visual &amp; Video Bot Studio (Slides, Voiceover &amp; Avatar Bot)</div>
+            <div class="tier-tag premium" style="margin-bottom:6px;">PREMIUM · $15/mo</div>
+            <div style="font-weight:700;color:var(--obsidian);margin-bottom:4px;">Studio + Clinical</div>
+            <div style="color:var(--slate);">Visual &amp; Video Bot Studio + AIIN Clinical Pro (MedGemma)</div>
           </div>
-        </div>
-
-        <!-- Admin Demo Unlock Toggle -->
-        <div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-color:var(--crimson-border);background:var(--crimson-soft);">
-          <div>
-            <strong style="color:var(--obsidian);font-size:13.5px;">Demo Unlock All Tiers</strong>
-            <div style="font-size:12px;color:var(--slate);">Instantly unlock FREE, STANDARD, and PREMIUM modules locally for testing.</div>
-          </div>
-          <label class="toggle-switch">
-            <input type="checkbox" id="demoUnlockToggle" />
-          </label>
         </div>
 
         <!-- Polar.sh License Key Activation (Instant Online Verify -> Cached Offline) -->
@@ -902,15 +891,6 @@
             <button class="btn btn-sm" id="btnUploadLicenseKey">Verify &amp; Activate File</button>
           </div>
           <div id="licenseFeedback" style="font-size:12px;margin-top:8px;"></div>
-        </div>
-
-        <!-- Offline Test Key Generator -->
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--border-hairline);">
-          <span style="font-size:11.5px;color:var(--muted);">Generate signed offline Ed25519 test keys:</span>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-sm" data-gen-key="STANDARD">Download STANDARD .key</button>
-            <button class="btn btn-sm" data-gen-key="PREMIUM">Download PREMIUM .key</button>
-          </div>
         </div>
       </div>
     </div>

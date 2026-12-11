@@ -12,25 +12,35 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import importlib
+import inspect
 import os
 import re
 import secrets
+import shutil
+import tempfile
+import time
+import uuid
 from pathlib import Path
 
 import streamlit as st
 
-from backend.clinical_engine import MedGemmaClinicalEngine
+import backend.clinical_engine as _clinical_mod
+if "base_dir" not in inspect.signature(_clinical_mod.MedGemmaClinicalEngine.__init__).parameters:
+    _clinical_mod = importlib.reload(_clinical_mod)
+MedGemmaClinicalEngine = _clinical_mod.MedGemmaClinicalEngine
+
 from backend.config import (
     FRONTEND_DIR,
     SUPPORTED_EXTENSIONS,
-    UPLOADS_DIR,
     ensure_directories,
 )
 from backend.database import AIINDatabase
 import backend.license as _license_mod
 
-if not hasattr(_license_mod, "POLAR_CHECKOUT_STANDARD_URL") or not hasattr(
-    _license_mod.LicenseManager, "activate_polar_key"
+if (
+    not hasattr(_license_mod, "POLAR_CHECKOUT_STANDARD_URL")
+    or not hasattr(_license_mod, "DEV_MODE")
+    or not hasattr(_license_mod.LicenseManager, "activate_polar_key")
 ):
     _license_mod = importlib.reload(_license_mod)
 
@@ -194,19 +204,57 @@ st.markdown(MOLAB_CSS, unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------------------------
-# Cached Backends (Zero Fabricated Data — 100% Custom User Vaults)
+# Per-Visitor Isolated Backends (Zero Shared Uploads Across Web Visitors!)
 # ---------------------------------------------------------------------------
+SESSIONS_ROOT = Path(tempfile.gettempdir()) / "aiin_streamlit_sessions"
+
+
+def _cleanup_stale_sessions(current_sid: str, max_age_seconds: int = 6 * 3600) -> None:
+    try:
+        if not SESSIONS_ROOT.exists():
+            return
+        now = time.time()
+        for child in SESSIONS_ROOT.iterdir():
+            if child.is_dir() and child.name != current_sid:
+                if now - child.stat().st_mtime > max_age_seconds:
+                    shutil.rmtree(child, ignore_errors=True)
+    except Exception:
+        pass
+
+
 @st.cache_resource
-def get_engines(_cache_ver: str = "polar-v2"):
-    db = AIINDatabase()
-    rag = OfflineRAGEngine()
-    llm = LocalInferenceEngine()
-    lic = LicenseManager()
-    clin = MedGemmaClinicalEngine()
-    return db, rag, llm, lic, clin
+def get_shared_llm():
+    return LocalInferenceEngine()
 
 
-db, rag, llm, license_mgr, clinical_engine = get_engines("polar-v2")
+def get_session_engines():
+    """Create a private, completely isolated vault per browser session on Streamlit Cloud."""
+    if "aiin_session_id" not in st.session_state:
+        st.session_state["aiin_session_id"] = uuid.uuid4().hex[:16]
+    sid = st.session_state["aiin_session_id"]
+    if "aiin_session_bundle" not in st.session_state:
+        session_dir = SESSIONS_ROOT / sid
+        uploads_dir = session_dir / "uploads"
+        chroma_dir = session_dir / "chroma_db"
+        clinical_dir = session_dir / "clinical"
+        for d in (uploads_dir, chroma_dir, clinical_dir):
+            d.mkdir(parents=True, exist_ok=True)
+        _cleanup_stale_sessions(sid)
+        st.session_state["aiin_session_bundle"] = (
+            AIINDatabase(db_path=session_dir / "aiin_history.db"),
+            OfflineRAGEngine(persist_dir=chroma_dir),
+            LicenseManager(
+                key_path=session_dir / "license.key",
+                state_path=session_dir / "license_state.json",
+            ),
+            MedGemmaClinicalEngine(base_dir=clinical_dir),
+            uploads_dir,
+        )
+    return st.session_state["aiin_session_bundle"]
+
+
+llm = get_shared_llm()
+db, rag, license_mgr, clinical_engine, session_uploads_dir = get_session_engines()
 
 
 def run_async(coro):
@@ -234,7 +282,7 @@ def ingest_custom_corporate_file(name: str, raw: bytes) -> dict:
     safe_name = re.sub(r"[^A-Za-z0-9._\- ()]", "_", Path(name).name).strip() or "document.txt"
     sha = hashlib.sha256(raw).hexdigest()
     parsed = parse_document_bytes(safe_name, raw)
-    stored_path = UPLOADS_DIR / safe_name
+    stored_path = session_uploads_dir / safe_name
     stored_path.parent.mkdir(parents=True, exist_ok=True)
     stored_path.write_bytes(raw)
 
@@ -276,7 +324,8 @@ with st.sidebar:
     st.divider()
     lic_status = license_mgr.get_status()
     eff_tier = lic_status["effective_tier"]
-    st.markdown(f"**Current Plan:** `{eff_tier}`" + (" *(Demo Active)*" if lic_status["demo_unlock_all"] else ""))
+    st.markdown(f"**Current Plan:** `{eff_tier}`")
+    st.caption("🔒 Private browser session — your uploaded files are isolated and never visible to other visitors.")
 
     with st.expander("🔑 Upgrade / Activate License Key", expanded=False):
         st.caption("Purchased on Polar.sh? Paste your `AIIN-STD-...` or `AIIN-PRO-...` license key:")
@@ -290,7 +339,7 @@ with st.sidebar:
             if not polar_key_in.strip():
                 st.warning("Paste your Polar license key first.")
             else:
-                res = license_mgr.activate_polar_key(polar_key_in.strip(), label="AIIN Streamlit")
+                res = license_mgr.activate_polar_key(polar_key_in.strip(), label="AIIN Web")
                 if res["accepted"]:
                     st.success(f"Activated **{res['tier']}** plan via Polar.sh!")
                     st.rerun()
@@ -307,15 +356,6 @@ with st.sidebar:
                 st.rerun()
             else:
                 st.error(res["error"])
-
-        demo_on = st.toggle(
-            "Preview All Paid Features (Demo)",
-            value=bool(lic_status["demo_unlock_all"]),
-            help="Try Standard & Premium features before purchasing a license key.",
-        )
-        if demo_on != bool(lic_status["demo_unlock_all"]):
-            license_mgr.set_demo_unlock(demo_on)
-            st.rerun()
 
     st.divider()
     installer_url = get_secret(
@@ -525,7 +565,8 @@ with tab_app:
 
     with sub_write:
         if not license_mgr.has_capability("writer"):
-            st.info("🔒 **Standard Plan Feature** — Upload a Standard/Premium `license.key` in the sidebar (or toggle *Preview All Paid Features* to try it now).")
+            st.info("🔒 **AIIN Standard Feature ($7/mo)** — Subscribe in the **Plans & Desktop App** tab and paste your `AIIN-STD` or `AIIN-PRO` license key in the left sidebar to unlock.")
+            st.link_button("💳 Subscribe to AIIN Standard ($7/mo)", POLAR_CHECKOUT_STANDARD_URL, type="primary")
         else:
             w1, w2 = st.columns([1, 1.25])
             with w1:
@@ -556,7 +597,8 @@ with tab_app:
 
     with sub_hist:
         if not license_mgr.has_capability("history"):
-            st.info("🔒 **Standard Plan Feature** — Upload a Standard/Premium `license.key` in the sidebar (or toggle Demo Preview).")
+            st.info("🔒 **AIIN Standard Feature ($7/mo)** — Subscribe in the **Plans & Desktop App** tab and paste your `AIIN-STD` or `AIIN-PRO` license key in the left sidebar to unlock.")
+            st.link_button("💳 Subscribe to AIIN Standard ($7/mo)", POLAR_CHECKOUT_STANDARD_URL, type="primary")
         else:
             bundle = db.get_history_bundle()
             st.markdown(f"**Audit Events:** {len(bundle['timeline'])} · **Policy Update Diffs:** {len(bundle['diffs'])} · **Archived Drafts:** {len(bundle['generated_docs'])}")
